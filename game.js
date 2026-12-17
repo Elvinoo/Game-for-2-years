@@ -11,7 +11,7 @@ const steps=[
  ['wave','Wave!','Wave bye-bye!',3],
  ['bye','Bye-bye!','See you soon!',3]
 ]
-let step=-1, token=0, muted=false, stream, context, analyser, recognizer, timer, retry=false
+let step=-1, token=0, muted=false, stream, context, analyser, recognizer, timer
 const audio=new Audio()
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
 function stop(){
@@ -66,50 +66,72 @@ async function start(){
 }
 function listen(word){
  const id=token
- let heard=false,match=false,wrong=false,frames=0
- statusText.textContent=stream?'I’m listening…':'Mic off · Your turn!'
- if(stream&&Speech&&word&&$("#recognize").checked){
-  try{
-   const r=recognizer=new Speech()
-   r.lang='en-US'
-   r.interimResults=true
-   r.onresult=e=>{
-    if(token!==id)return
-    const result=e.results[0]
-    if(result[0].transcript.toLowerCase().split(/[^a-z]+/).includes(word)) match=true
-    else if(result.isFinal)wrong=true
-   }
-   r.onerror=()=>{}
-   r.start()
-  }catch{}
+ const started=performance.now()
+ const waiting='I’m listening…'
+ button('I said it!','')
+ statusText.textContent=stream?waiting:'Mic off · Tap when done'
+ function answered(message){
+  if(token!==id)return
+  stop()
+  button('')
+  statusText.textContent=message
+  timer=setTimeout(()=>go(step+1),Math.max(650,4100-(performance.now()-started)))
  }
+ if(!stream)return
+ timer=setTimeout(()=>{
+  if(statusText.textContent===waiting)statusText.textContent='Your turn! Say “'+word+'”'
+ },4100)
+ if(Speech&&$('#recognize').checked){
+  // In word mode, never substitute noise or an interim guess for a match.
+  function recognize(){
+   if(token!==id)return
+   try{
+    const r=recognizer=new Speech()
+    r.lang='en-US'
+    r.onresult=e=>{
+     if(token!==id)return
+     const result=e.results[0]
+     if(!result.isFinal)return
+     if(result[0].transcript.toLowerCase().split(/[^a-z]+/).includes(word)){
+      answered('“'+word+'”')
+     }else statusText.textContent='Try “'+word+'”'
+    }
+    r.onend=()=>{if(token===id)setTimeout(recognize,350)}
+    r.onerror=e=>{
+     if(token!==id||e.error==='no-speech')return
+     r.onend=null
+     statusText.textContent='Word recognition unavailable · Tap when done'
+    }
+    r.start()
+   }catch{statusText.textContent='Tap when done'}
+  }
+  recognize()
+  return
+ }
+ // Require a sustained response followed by a pause. Ignore playback echo,
+ // isolated clicks and continuous background sound.
  const samples=new Float32Array(1024)
- function tick(){
+ let onset=0,lastSound=0,heard=false
+ function tick(now){
   if(token!==id||!analyser)return
   analyser.getFloatTimeDomainData(samples)
   const level=Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length)
-  frames=level>.024?frames+1:0
-  if(frames>=5)heard=true
-  statusText.textContent=match?'“'+word+'”':heard?'I hear you!':'I’m listening…'
+  if(now-started>250 && level>.024){
+   if(!onset||now-lastSound>100)onset=now
+   lastSound=now
+   if(now-onset>=160)heard=true
+  }
+  if(heard&&now-lastSound>450){
+   answered('I hear you!')
+   return
+  }
   requestAnimationFrame(tick)
  }
- tick()
- timer=setTimeout(()=>{
-  stop()
-  if(word&&stream&&!match&&(!heard||wrong)&&!retry){
-   retry=true
-   statusText.textContent='One more time!'
-   say('again',()=>go(step,true))
-  }else if(match||heard&&stream&&!wrong){
-   statusText.textContent=match?'“'+word+'”':'I hear you!'
-   timer=setTimeout(()=>go(step+1),650)
-  }else go(step+1)
- },4100)
+ requestAnimationFrame(tick)
 }
-function go(n,second=false){
+function go(n){
  stop()
  step=n
- retry=second
  const [name,title,prompt,stage,word]=steps[n]
  $('h1').textContent=title
  $('h1').classList.toggle('long',title.length>7)
@@ -139,8 +161,7 @@ function go(n,second=false){
   }else if(n===5)timer=setTimeout(()=>go(6),500)
   else{
    $('.friend').classList.add('quiet')
-   button('Next','')
-   if(n===7){statusText.textContent='Wave!';timer=setTimeout(()=>go(8),4100)}
+   if(n===7){button('Bye-bye!','');statusText.textContent='Wave, then tap!'}
    else listen(word)
   }
  })
