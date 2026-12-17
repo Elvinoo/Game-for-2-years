@@ -1,26 +1,56 @@
 const $=s=>document.querySelector(s)
 const action=$('#action'), statusText=$('#status'), replay=$('#replay'), choices=$('#choices'), prop=$('#prop')
 const steps=[
- ['hi','Hi!','Can you say hi?',0,'hi'],
- ['hello','Hello!','Say hello!',0,'hello'],
+ ['hi','Hi!','Your turn. Say hi!',0,'hi'],
+ ['hello','Hello!','Now you say hello!',0,'hello'],
  ['red','Red','Can you say red?',1,'red'],
  ['apple','Apple','Say it with me!',1,'apple'],
- ['find','Where’s the apple?','Tap the apple!',2],
- ['show','Here it is!','Here’s the apple!',2],
- ['eat','Yum, yum!','Can you say yum?',3,'yum'],
- ['wave','Wave!','Wave bye-bye!',3],
+ ['find','Where’s my apple?','Tap the apple!',2],
+ ['show','There it is!','My apple!',2],
+ ['eat','Yum, yum!','Say yum!',3,'yum'],
+ ['wave','Wave!','Can you wave bye-bye?',3],
  ['bye','Bye-bye!','See you soon!',3]
 ]
 let step=-1, token=0, muted=false, stream, context, analyser, recognizer, timer
 const audio=new Audio()
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+const bunny=$('.friend')
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let frame
+function rest(){
+ cancelAnimationFrame(frame)
+ bunny.classList.remove('talking','grin','glance')
+ bunny.style.removeProperty('--open')
+ bunny.style.removeProperty('--width')
+ bunny.style.removeProperty('--lift')
+}
+function pose(name,t){
+ const index=Math.floor(t*25)
+ const frames=mouthFrames[name]
+ const level=i=>parseInt(frames[i]||'0',16)/15
+ const jaw=.2*level(index-1)+.55*level(index)+.25*level(index+1)
+ const laugh=(name==='hello'||name==='bye')&&t>1.26&&t<2.02
+ const bite=name==='eat'&&t>.55&&t<1.02
+ bunny.classList.toggle('grin',laugh||bite||(name==='show'&&t>.4&&t<.95))
+ bunny.classList.toggle('glance',(name==='red'&&t<2.8)||(name==='find'&&t<1.65))
+ const opening = laugh ? .34+.13*Math.cos(t*25) : bite ? .09 : .05+.95*jaw
+ bunny.style.setProperty('--open',opening)
+ bunny.style.setProperty('--width',.68+.32*jaw)
+ bunny.style.setProperty('--lift',(-6*jaw)+'px')
+ if(name==='eat')prop.classList.toggle('bitten',t>.72)
+}
+function perform(name,id){
+ if(token!==id||audio.ended||reducedMotion.matches)return
+ pose(name,audio.currentTime)
+ frame=requestAnimationFrame(()=>perform(name,id))
+}
 function stop(){
  token++
  clearTimeout(timer)
  recognizer?.abort()
  recognizer=null
  audio.pause()
- $('.friend').classList.remove('talking')
+ rest()
 }
 function release(){
  stream?.getTracks().forEach(t=>t.stop())
@@ -38,14 +68,14 @@ function say(name,done){
  const id=token
  const finish=()=>{
   if(id!==token)return
-  $('.friend').classList.remove('talking')
+  rest()
   done()
  }
  if(muted){timer=setTimeout(finish,1200);return}
  $('.friend').classList.add('talking')
  audio.src='voice/'+name+'.mp3'
  audio.onended=finish
- audio.play().catch(()=>{if(id===token)timer=setTimeout(finish,1200)})
+ audio.play().then(()=>perform(name,id)).catch(()=>{if(id===token)timer=setTimeout(finish,1200)})
 }
 async function start(){
  stop()
@@ -67,6 +97,7 @@ async function start(){
 function listen(word){
  const id=token
  const started=performance.now()
+ bunny.classList.add('listening')
  const waiting='I’m listening…'
  button('I said it!','')
  statusText.textContent=stream?waiting:'Mic off · Tap when done'
@@ -74,8 +105,12 @@ function listen(word){
   if(token!==id)return
   stop()
   button('')
+  bunny.classList.remove('listening')
+  bunny.classList.add('grin')
   statusText.textContent=message
-  timer=setTimeout(()=>go(step+1),Math.max(650,4100-(performance.now()-started)))
+  timer=setTimeout(()=>bunny.classList.remove('grin'),550)
+  const turn=token
+  setTimeout(()=>{if(token===turn)go(step+1)},Math.max(650,4100-(performance.now()-started)))
  }
  if(!stream)return
  timer=setTimeout(()=>{
@@ -135,9 +170,10 @@ function go(n){
  const [name,title,prompt,stage,word]=steps[n]
  $('h1').textContent=title
  $('h1').classList.toggle('long',title.length>7)
- $('p').textContent=prompt
+ $('section p').textContent=prompt
  document.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('on',stage===i))
  $('.friend').className='friend '+(n>=2&&n<=6?'quiet':'')
+ bunny.dataset.scene=name
  prop.className=n===6?'bite':''
  prop.innerHTML=[2,3,6].includes(n)?'<svg viewBox="0 0 160 160"><use href="#fruit"/></svg>'+(n===2?'<b>🧺</b>':''):''
  choices.hidden=n!==4&&n!==5
@@ -156,7 +192,7 @@ function go(n){
    statusText.textContent='Tap the apple'
    timer=setTimeout(()=>{
     choices.firstElementChild.classList.add('glow')
-    say('show',()=>statusText.textContent='Tap the apple')
+    say('hint',()=>statusText.textContent='Tap the apple')
    },5100)
   }else if(n===5)timer=setTimeout(()=>go(6),500)
   else{
@@ -193,7 +229,8 @@ function pauseGame(){
  button('Let’s play')
  statusText.textContent='Microphone off'
  $('h1').textContent='Hello!'
- $('p').textContent='I’m Bunny.'
+ $('section p').textContent='I’m Bunny.'
+ delete bunny.dataset.scene
  prop.innerHTML=''
  $('.friend').className='friend'
 }

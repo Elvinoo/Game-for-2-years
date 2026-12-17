@@ -19,18 +19,41 @@ main{gap:2vw;padding:2vh 0;position:relative}
 #paw{transform-origin:10% 85%;animation:wave 2s ease-in-out infinite}
 #eyes{transform-origin:center;animation:blink 5s infinite}
 #mouth{transform-origin:top}
-.talking #mouth{animation:talk .38s ease-in-out infinite alternate}
+#happyEyes{opacity:0}
+.grin #happyEyes{opacity:1}
+.grin #gaze{opacity:0}
+#gaze{transition:transform .32s ease-out}
+.glance #gaze{transform:translate(10px,6px)}
+#leftEar{transform-origin:178px 214px}
+#rightEar{transform-origin:318px 211px}
+#leftEar,#rightEar{transition:transform .5s ease}
+.listening #leftEar{transform:rotate(-13deg)}
+.listening #rightEar{transform:rotate(-10deg)}
+#brows{transition:transform .14s ease}
+.talking #brows{transform:translateY(var(--lift,0px))}
+.listening #brows{transform:translateY(-7px)}
+#body{transform-origin:248px 615px}
+.friend[data-scene=hi] #body,.friend[data-scene=show] #body{animation:hop .82s ease-in-out}
+.talking #rightEar{animation:perk 1.9s ease-in-out infinite}
+.talking #leftEar{animation:perk 1.9s .16s ease-in-out infinite reverse}
+@keyframes perk{0%,70%,100%{transform:rotate(0)}29%{transform:rotate(7deg)}46%{transform:rotate(-4deg)}}
+@keyframes hop{18%{transform:scale(1.025,.96)}52%{transform:translateY(-29px) scale(.99,1.01)}79%{transform:scale(1.025,.965)}}
+@media(prefers-reduced-motion:no-preference){
+ .friend.talking #mouth{transform:scale(var(--width,.8),var(--open,.07));transition:transform 55ms linear}
+ .friend.listening #head{animation:listen 5s ease-in-out infinite}
+}
+@keyframes listen{0%,100%{transform:rotate(0)}22%,73%{transform:rotate(-4deg) translateY(5px)}}
 .quiet #paw{animation:none;transform:rotate(74deg)}
 .quiet #mouth{transform:scaleY(.18)}
 @keyframes breathe{50%{transform:translateY(5px) rotate(2deg)}}
 @keyframes wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(17deg)}}
 @keyframes blink{0%,47%,51%,100%{transform:scaleY(1)}49%{transform:scaleY(.06)}}
-@keyframes talk{to{transform:scaleY(.2)}}
+
 section{width:min(43vw,610px);padding:clamp(32px,5vh,74px) 2vw;text-align:center;background:#fffef9;border-radius:clamp(38px,5vw,80px);position:relative;box-shadow:0 10px 0 #e5eeed,0 20px 32px #23624e1a;isolation:isolate}
 section:before{content:"";position:absolute;left:-9%;top:52%;width:14%;height:18%;background:#fffef9;clip-path:polygon(0 85%,100% 0,100% 100%);z-index:-1}
 h1,p{margin:0;line-height:1.12}
 h1{font-size:clamp(48px,min(7vw,11vh),110px);font-weight:1000;color:#7049d8;letter-spacing:-.04em}
-h1.long{font-size:clamp(32px,4vw,64px)}
+h1.long{padding:0 28px;font-size:clamp(32px,4vw,64px)}
 p{font-size:clamp(22px,2.65vw,42px);margin:10px 0 4vh}
 #action{gap:.48em;margin:auto;padding:.55em 1.14em;font-size:clamp(22px,2.35vw,36px);background:linear-gradient(#9264f5,#7643df);color:white;box-shadow:0 6px #5833b2,0 11px 16px #6b3ddd33;font-weight:900}
 small{display:block;color:#5d6984;margin:22px auto 0;font-size:clamp(15px,1.3vw,21px)}
@@ -46,9 +69,11 @@ i{width:16px;height:16px;background:white;border-radius:22px;box-shadow:0 2px 4p
 #prop{position:absolute;width:33%;top:57%;right:1%;font-size:min(9vw,14vh);text-align:center}
 #prop svg{width:100%;display:block;animation:lift .85s ease-out both}
 #prop b{position:absolute;top:52%;left:0;font-size:.85em}
-#prop.bite svg{transform:translate(-90%,-50%);animation:bite 1.8s both}
+#prop.bite svg{animation:bite 1.45s ease-in-out both}
+#prop.bitten svg{mask:radial-gradient(circle at 17% 39%, transparent 15%, black 16%)}
+.friend[data-scene=apple] #prop svg{animation:none}
 @keyframes lift{from{transform:translateY(65%) scale(.4)}}
-@keyframes bite{50%{transform:translate(-85%,-43%) scale(.78)}100%{transform:translate(-10%,10%)}}
+@keyframes bite{50%{transform:translate(-94%,-43%) scale(.78)}100%{transform:translate(-10%,10%)}}
 @media(max-aspect-ratio:4/5){
 header{gap:8px;padding:2vh 4vw 0}header button{width:43px;height:43px;font-size:15px}
 main{flex-direction:column;gap:1vh}

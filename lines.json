@@ -1,13 +1,13 @@
 {
- "hi":["Hi! I'm Bunny.", "Can you say hi?"],
- "hello":["Hello, little friend!", "Say hello!"],
- "red":["Look! A red apple.", "Can you say red?"],
- "apple":["Apple.", "Say it with me.", "Apple!"],
- "find":["Where is the apple?", "Tap the apple!"],
- "show":["Here is the apple!"],
- "eat":["Yum, yum!", "Can you say yum?"],
- "wave":["Wave to me!", "Wave bye bye!"],
- "bye":["Bye bye, little friend!"],
- "banana":["That is a banana.", "Can you find the apple?"],
- "again":["One more time!"]
+  "hi": "Hi there! I'm Bunny! Your turn. Say hi!",
+  "hello": "Hello, little friend! <laugh> Now you say hello!",
+  "red": "Ooh! Look what I found! A red apple! Can you say red?",
+  "apple": "An apple! Say it with me. Apple!",
+  "find": "Hmm... where's my apple? Can you tap the apple?",
+  "show": "There it is! My apple!",
+  "hint": "Look! Here's the apple.",
+  "eat": "Yum yum! Oh, that's good! Say yum!",
+  "wave": "Oh! Time to go! Can you wave bye-bye?",
+  "bye": "Bye-bye, little friend! <laugh> See you soon!",
+  "banana": "Oops! That's a banana. Let's find the apple!"
 }

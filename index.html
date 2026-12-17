@@ -26,7 +26,7 @@
 <g id="eye"><ellipse rx="27" ry="34" fill="#472f32"/><ellipse cy="14" rx="19" ry="14" fill="#754736"/><circle cx="-8" cy="-12" r="10" fill="white"/><circle cx="10" cy="8" r="5" fill="white"/></g>
 </defs>
 <ellipse cx="256" cy="616" rx="206" ry="25" fill="#438f56" opacity=".24"/>
-<g fill="url(#fur)">
+<g id="body" fill="url(#fur)">
 <ellipse cx="135" cy="533" rx="54" ry="52"/>
 <ellipse cx="249" cy="495" rx="125" ry="130"/>
 <ellipse cx="124" cy="475" rx="46" ry="86" transform="rotate(25 124 475)"/>
@@ -36,11 +36,13 @@
 <g fill="#ffcb51" stroke="#e59433" stroke-width="3"><circle cx="166" cy="473" r="14"/><circle cx="333" cy="473" r="14"/></g>
 <ellipse cx="157" cy="579" rx="70" ry="49" transform="rotate(-16 157 579)"/><ellipse cx="345" cy="579" rx="70" ry="49" transform="rotate(16 345 579)"/>
 <g id="head">
-<use href="#ear" transform="translate(151 160) rotate(-16)"/><use href="#ear" transform="translate(342 158) rotate(14)"/>
+<g id="leftEar"><use href="#ear" transform="translate(151 160) rotate(-16)"/></g>
+<g id="rightEar"><use href="#ear" transform="translate(342 158) rotate(14)"/></g>
 <path d="M56 310C65 216 127 161 245 161C364 161 423 214 439 305C471 396 380 446 247 446C112 446 23 396 56 310"/>
 <g fill="#ffb0aa" opacity=".8"><ellipse cx="112" cy="353" rx="37" ry="21"/><ellipse cx="383" cy="353" rx="37" ry="21"/></g>
-<g id="eyes"><use href="#eye" x="151" y="309"/><use href="#eye" x="344" y="309"/></g>
-<path d="M128 252Q144 238 163 245M330 245Q347 238 363 252" fill="none" stroke="#94614a" stroke-width="8" stroke-linecap="round"/>
+<g id="gaze"><g id="eyes"><use href="#eye" x="151" y="309"/><use href="#eye" x="344" y="309"/></g></g>
+<path id="happyEyes" d="M125 316Q151 275 177 316M318 316Q344 275 370 316" fill="none" stroke="#472f32" stroke-width="11" stroke-linecap="round"/>
+<path id="brows" d="M128 252Q144 238 163 245M330 245Q347 238 363 252" fill="none" stroke="#94614a" stroke-width="8" stroke-linecap="round"/>
 <g id="mouth"><path d="M216 355Q248 367 279 355C272 408 223 408 216 355" fill="#643136"/><path d="M228 382Q247 366 267 382Q247 408 228 382" fill="#ff8588"/></g>
 <path d="M207 346Q225 373 247 347Q270 373 288 346" stroke="#593635" stroke-width="6" stroke-linecap="round" fill="none"/>
 <path d="M229 332C227 320 267 320 265 332Q247 358 229 332" fill="#e98281"/>
@@ -56,4 +58,4 @@
 <small id="status" role="status">Play with your microphone</small>
 </section></main>
 <footer aria-label="Stages"><i class="on"></i><i></i><i></i><i></i></footer>
-<script src="game.js"></script></body></html>
+<script src="motion.js"></script><script src="game.js"></script></body></html>
