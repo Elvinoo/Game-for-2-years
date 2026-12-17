@@ -1,0 +1,13 @@
+{
+ "hi":["Hi! I'm Bunny.", "Can you say hi?"],
+ "hello":["Hello, little friend!", "Say hello!"],
+ "red":["Look! A red apple.", "Can you say red?"],
+ "apple":["Apple.", "Say it with me.", "Apple!"],
+ "find":["Where is the apple?", "Tap the apple!"],
+ "show":["Here is the apple!"],
+ "eat":["Yum, yum!", "Can you say yum?"],
+ "wave":["Wave to me!", "Wave bye bye!"],
+ "bye":["Bye bye, little friend!"],
+ "banana":["That is a banana.", "Can you find the apple?"],
+ "again":["One more time!"]
+}

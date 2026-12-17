@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9cdefb"/><stop offset=".65" stop-color="#eafbf7"/></linearGradient>
+<linearGradient id="field" x2="0" y2="1"><stop stop-color="#cbee87"/><stop offset="1" stop-color="#8dd574"/></linearGradient>
+<g id="cloud" fill="white"><path d="M0 60Q-5 24 39 29C50 -18 120 -20 135 27Q170 15 183 50Q215 48 215 72H17Q0 72 0 60"/></g>
+<g id="flower"><path d="M0 0Q6 22 0 49M3 37Q-25 28 -20 19Q-2 16 3 37M4 28Q27 25 24 8Q7 9 4 28" fill="#55b56b" stroke="#55b56b" stroke-width="4"/><path d="M-9 -10C-15 -40 16 -40 10 -10C37 -25 42 6 14 6C37 28 6 39 0 14C-12 41 -34 18 -14 5C-46 2 -30 -25 -9 -10" /><circle r="10" fill="#ffba36"/></g>
+<g id="grass" fill="#71bf60"><path d="M0 0Q-1 -23 -17 -26L-6 0M3 0Q4 -28 21 -30L10 0"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H1440V900H0Z"/>
+<g opacity=".84"><use href="#cloud" x="-48" y="198"/><use href="#cloud" transform="translate(638 102) scale(.65)"/><use href="#cloud" x="1290" y="316"/></g>
+<path fill="#94dcb3" d="M0 442Q200 431 466 600Q1100 382 1440 485V900H0"/>
+<path fill="#a5e083" d="M0 603Q340 470 720 620Q1120 600 1440 515V900H0"/>
+<path fill="url(#field)" d="M0 640Q380 560 780 645Q1220 719 1440 603V900H0"/>
+<path fill="#79cc77" d="M0 900V704Q33 653 77 701Q121 684 131 743Q179 727 210 784Q319 773 379 900M1440 900V678Q1392 634 1356 699Q1295 664 1270 756Q1163 745 1110 900"/>
+<g fill="#fffdf0"><use href="#flower" x="98" y="785"/><use href="#flower" x="1323" y="763"/><use href="#flower" transform="translate(1198 840) scale(.65)"/><use href="#flower" transform="translate(220 846) scale(.65)"/></g>
+<g fill="#ff97aa"><use href="#flower" transform="translate(1393 808) scale(.78)"/><use href="#flower" transform="translate(165 769) scale(.72)"/></g>
+<use href="#grass" x="247" y="686"/><use href="#grass" x="1020" y="771"/><use href="#grass" x="675" y="730"/><use href="#grass" x="1230" y="701"/><use href="#grass" x="374" y="856"/>
+</svg>
