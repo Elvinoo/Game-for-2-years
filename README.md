@@ -1,6 +1,10 @@
 # Talk with Bunny
 
-English listening and speaking game for young children. Tap **Let’s play** and allow microphone access. The game measures sound levels locally and saves no recordings. Background noise may count as a response. Optional word recognition in microphone settings may send audio to your browser’s speech service. Bunny waits for a sound followed by a pause, or a matching word when recognition is enabled. Tap “I said it!” to confirm manually. Tap the apple to select it and “Bye-bye!” after waving. Opening settings or leaving the page releases the microphone.
+Choose **Dilara** for a spoken introduction, movement and a fruit game. Choose **Zahra** for Star Rescue, a space mystery with four puzzles, a word scramble and a spoken password. The home button returns to the player selector and releases the microphone. If the browser blocks the opening narration, tap the speaker on the question.
+
+Dilara practices her name first in short parts, then as a sentence, then in response to an open question. The microphone starts after choosing Dilara or tapping Say the word in Star Rescue. By default the game measures sound levels on the device and saves no recordings. Background noise may count as a response. The microphone icon on the opening screen lets a parent enable browser word recognition. That can send audio to a speech service. With recognition enabled on supported devices, the full sentence prompt waits for the phrase “My name is Dilara”, including common name spelling variants.
+
+Tap “I said it!” to confirm a turn manually. Tap the apple to select it and “Bye-bye!” after waving. Leaving the page releases the microphone.
 
 Serve the project root over HTTPS or run `python -m http.server 3000 --bind 127.0.0.1` and open localhost:3000. GitHub Pages uses index.html on main. Dovsan.html is a standalone copy.
 

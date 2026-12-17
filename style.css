@@ -91,3 +91,85 @@ dialog p{font-size:18px;line-height:1.4;font-weight:650;margin:16px 0}
 dialog input{width:22px;height:22px;vertical-align:middle;accent-color:#7049d8}
 dialog button{background:#7049d8;color:white;margin:auto;padding:12px 36px}
 @media(max-width:420px){header div{font-size:17px;gap:4px}header{gap:6px}header button{width:38px;height:38px}}
+/* Welcome and player controls */
+#players,#answers,#progress{display:flex;align-items:stretch;justify-content:center;gap:1em}
+#players{margin-top:4vh}
+#players button{width:43%;flex-direction:column;gap:.24em;border-radius:1em;padding:.5em .2em;
+ font-size:clamp(24px,2.3vw,38px);font-weight:1000;color:#913a48;background:#ffe7e4;box-shadow:0 6px #f5bbbd}
+#players svg{width:2.9em;height:2.9em;stroke:none}
+#players #zahra{background:#e8e2ff;box-shadow:0 6px #c0affd;color:#5132a6}
+[data-mode=welcome] h1{font-size:clamp(38px,4.6vw,68px);text-wrap:balance}
+[data-mode=welcome] section{padding:clamp(58px,7vh,80px) 1vw clamp(40px,6vh,68px)}
+#status:empty{display:none}
+#home{color:#5336a2}
+[data-mode=dilara] h1.long{padding-top:18px;text-wrap:balance}
+[data-scene=hop].talking #body{animation:hop .84s ease-in-out 2}
+[data-scene=sentence] ~ section h1{max-width:10em;margin:auto}
+#helmet,#spaceSuit{display:none}
+body:not([data-mode=dilara]){grid-template-rows:auto 1fr;padding-bottom:5vh}
+body:not([data-mode=welcome]) #settings{display:none}
+/* Star rescue */
+body[data-mode=zahra]{background:radial-gradient(ellipse at 18% 115%,#965daa,transparent 58%),linear-gradient(160deg,#15183f,#383f93);position:relative}
+[data-mode=zahra] #sky{display:block!important;position:absolute;inset:0;pointer-events:none;overflow:hidden;
+ background-image:radial-gradient(#fff 1px, transparent 2px),radial-gradient(#c4d8ff 1.5px, transparent 2px),radial-gradient(#ffefba 2px,transparent 3px);
+ background-size:83px 109px,149px 181px,271px 313px;background-position:20px 23px,12px 46px,0 0}
+#sky svg{position:absolute;width:19vw;height:19vw;bottom:-4vw;left:-4vw;transform:rotate(10deg)}
+[data-mode=zahra] header{color:white;position:relative}
+[data-mode=zahra] header button{color:#372870}
+[data-mode=zahra] #helmet,[data-mode=zahra] #spaceSuit{display:block}
+[data-mode=zahra] .friend{width:min(34vw,49vh)}
+[data-mode=zahra] section{width:min(54vw,730px);padding:42px 3vw 34px;border-radius:44px}
+[data-mode=zahra] h1{font-size:clamp(32px,3.4vw,54px);padding:0 26px}
+[data-mode=zahra] section p{font-size:clamp(20px,1.8vw,30px);line-height:1.28;margin:.65em auto;text-wrap:balance}
+#progress{align-items:center;margin-bottom:16px;font-size:16px;gap:6px;color:#665c87}
+#progress b{width:32px;height:34px;line-height:34px;border-radius:9px;background:#fff0bd;color:#795319;font-weight:1000}
+#clue{white-space:pre-wrap;font-size:clamp(24px,2.7vw,45px);font-weight:1000;color:#51389b;line-height:1.25}
+#clue:not(:empty){margin:18px auto 22px}
+#clue svg{display:block;margin:auto;width:min(16vh,140px);height:min(16vh,140px);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-7deg)}}
+[data-scene=rescue] ~ section #clue svg{filter:drop-shadow(0 0 16px #ffdc69)}
+#answers{gap:10px}
+#answers button{flex:1;flex-direction:column;min-height:64px;border-radius:18px;padding:.45em .2em;background:#eae5ff;box-shadow:0 4px #cabeff;color:#442796;font-size:clamp(19px,2vw,30px);font-weight:900}
+#answers button:disabled{opacity:.5;cursor:default;transform:none}
+#answers .correct:disabled{opacity:1;color:#146b54;background:#c2f7de;box-shadow:0 4px #71cbac}
+#answers small{margin:5px 0;color:inherit;font-weight:750;font-size:clamp(14px,1.35vw,21px)}
+[data-scene=door] ~ section #answers button:first-child{background:#ffdedd;color:#913a48;box-shadow:0 4px #efbbbd}
+[data-scene=door] ~ section #answers button:nth-child(2):enabled{background:#d7ecff;color:#144787;box-shadow:0 4px #93c6f3}
+[data-scene=door] ~ section #answers button:last-child{background:#cef4df;color:#207052;box-shadow:0 4px #88d4ac}
+#hint{margin:18px auto 0;font-size:17px;color:#6243b9;background:transparent;text-decoration:underline;min-height:40px}
+[data-mode=zahra] #action{font-size:clamp(20px,1.7vw,26px);margin-top:22px}
+[data-mode=zahra] #status{margin-top:12px}
+@media(max-aspect-ratio:4/5){
+ [data-mode=zahra] .friend{width:min(48vw,23vh);margin:12px 0}
+ [data-mode=zahra] section{width:93vw;padding:42px 14px 24px;border-radius:32px}
+ #players{margin-top:22px}
+ #players button{font-size:clamp(22px,6vw,30px)}
+ [data-mode=welcome] h1{font-size:clamp(31px,8.7vw,44px)}
+ [data-mode=welcome] section{padding:48px 6px 30px}
+ #progress{margin-top:-20px}
+ [data-mode=zahra] section p{font-size:18px}
+ #answers{gap:7px}
+ #answers button{min-height:54px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #players{margin-top:12px}
+ #players svg{width:2em;height:2em}
+ [data-mode=welcome] h1{font-size:30px}
+ [data-mode=welcome] section{padding:32px 4px 23px}
+ [data-mode=zahra] section{padding:23px 14px}
+ #clue:not(:empty),#progress,#hint{margin:7px auto}
+ [data-mode=zahra] section p{font-size:17px}
+}
+
+@media(max-height:690px) and (orientation:portrait){
+ body:not([data-mode=dilara]){padding-bottom:2vh}
+ [data-mode=welcome] .friend{width:28vh}
+ [data-mode=zahra] .friend{width:17vh;margin:2px 0}
+ [data-mode=zahra] section{padding:37px 10px 16px}
+ [data-mode=zahra] h1{font-size:26px}
+ [data-mode=zahra] #progress{margin-bottom:9px;gap:4px;font-size:14px}
+ [data-mode=zahra] #progress b{width:25px;height:26px;line-height:26px}
+ [data-mode=zahra] #hint{margin:6px auto 0}
+ [data-mode=zahra] section p{margin:9px auto}
+ [data-mode=dilara] .friend{width:27vh}
+}

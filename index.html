@@ -1,20 +1,36 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Talk with Bunny</title><link rel="stylesheet" href="style.css">
-<body>
+<body data-mode="welcome">
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="mic" viewBox="0 0 32 32"><rect x="11" y="2" width="10" height="18" rx="5" fill="currentColor" stroke="none"/><path d="M6 15a10 10 0 0 0 20 0M16 25v5M11 30h10"/></symbol>
 <symbol id="sound" viewBox="0 0 32 32"><path d="M3 12h6l8-7v22l-8-7H3Z" fill="currentColor"/><path d="M22 11q5 5 0 10M26 6q9 10 0 20"/></symbol>
 <symbol id="full" viewBox="0 0 32 32"><path d="M4 12V5h7M21 5h7v7M28 20v7h-7M11 27H4v-7"/></symbol>
 <symbol id="repeat" viewBox="0 0 32 32"><path d="M6 13a11 11 0 1 1 0 8M5 5v9h9"/></symbol>
 <symbol id="fruit" viewBox="0 0 160 160"><path d="M80 52Q80 28 64 16" stroke="#734129" stroke-width="9" fill="none"/><path d="M81 35Q83 1 126 9Q117 42 81 35" fill="#58b343"/><path fill="#ed4243" d="M80 46C9 14 -5 97 42 143Q58 156 80 147Q108 157 122 139C167 85 147 19 80 46"/><path d="M38 81Q39 63 55 61" stroke="#ffb9a9" stroke-width="12" stroke-linecap="round"/></symbol>
+<symbol id="planet" viewBox="0 0 160 160">
+<g transform="rotate(-26 80 80)">
+<circle cx="80" cy="80" r="56" fill="#9764ee"/>
+<path d="M25 72Q82 94 135 72A56 56 0 0 1 25 72" fill="#7844d5"/>
+<path d="M42 51Q76 70 119 51" fill="none" stroke="#c6a2ff" stroke-width="12" stroke-linecap="round"/>
+<path d="M26 69C-55 113 215 113 134 69" fill="none" stroke="#ffc74c" stroke-width="12" stroke-linecap="round"/>
+</g>
+<path d="M133 8Q134 24 149 25Q134 26 133 42Q131 26 116 25Q131 24 133 8M23 35Q24 46 34 47Q24 48 23 59Q21 48 11 47Q21 46 23 35" fill="#ffbd32"/>
+</symbol>
+<symbol id="star" viewBox="0 0 160 160">
+<path d="M71 17Q80 1 89 17L106 50L144 56Q161 60 147 74L120 101L127 139Q130 156 114 148L80 130L46 148Q29 157 33 137L39 101L12 74Q-1 60 17 56L54 50Z" fill="#ffcb48" stroke="#f3a32a" stroke-width="5"/>
+<ellipse cx="58" cy="82" rx="6" ry="8" fill="#472f32"/><ellipse cx="102" cy="82" rx="6" ry="8" fill="#472f32"/>
+<path d="M69 95Q80 109 91 95" stroke="#472f32" fill="none" stroke-width="5" stroke-linecap="round"/>
+</symbol>
 </defs></svg>
 <header><div><svg viewBox="0 0 60 60"><path d="M36 22Q26 -5 40 3Q47 6 42 20Q56 0 59 14Q59 22 41 25Q62 22 55 32Q49 37 34 28" fill="#42b471"/><path d="M5 56Q-1 51 19 20Q31 8 44 26Q55 40 5 56" fill="#ff8c32"/><path d="M18 24l8 7M10 39l5 4M34 42l-5-5" stroke="#e26425" stroke-width="4" stroke-linecap="round"/></svg>Talk with Bunny</div>
+<button id="home" aria-label="Change player" hidden><svg viewBox="0 0 32 32"><path d="M3 15L16 4L29 15M7 13V28H13V19H19V28H25V13"/></svg></button>
 <button id="settings" aria-label="Microphone settings"><svg><use href="#mic"/></svg></button><button id="volume" aria-label="Mute"><svg><use href="#sound"/></svg></button><button id="screen" aria-label="Full screen"><svg><use href="#full"/></svg></button></header>
 <dialog><h2>Microphone</h2>
 <p>Sound is detected on your device. The game doesn’t save recordings.</p>
 <label><input type="checkbox" id="recognize"> Recognize words</label>
 <p id="info">If enabled, your browser may send audio to a speech recognition service.</p>
 <form method="dialog"><button>Close</button></form></dialog>
+<div id="sky" hidden aria-hidden="true"><svg><use href="#planet"/></svg></div>
 <main>
 <div class="friend">
 <svg viewBox="0 0 540 650" xmlns="http://www.w3.org/2000/svg">
@@ -35,7 +51,10 @@
 <path d="M193 500H305V529Q250 582 193 529Z" fill="#26afa9" stroke="#b6ffdf" stroke-dasharray="6 5" stroke-width="3"/>
 <g fill="#ffcb51" stroke="#e59433" stroke-width="3"><circle cx="166" cy="473" r="14"/><circle cx="333" cy="473" r="14"/></g>
 <ellipse cx="157" cy="579" rx="70" ry="49" transform="rotate(-16 157 579)"/><ellipse cx="345" cy="579" rx="70" ry="49" transform="rotate(16 345 579)"/>
+<g id="spaceSuit"><path d="M103 410Q245 468 392 410" fill="none" stroke="#9ba3ee" stroke-width="35" stroke-linecap="round"/>
+<svg x="222" y="496" width="55" height="55"><use href="#star"/></svg></g>
 <g id="head">
+<g id="helmet"><ellipse cx="247" cy="237" rx="237" ry="232" fill="#c2eeff" fill-opacity=".2" stroke="#d5f4ff" stroke-width="12"/><path d="M42 213Q45 165 81 123" fill="none" stroke="white" stroke-width="16" opacity=".65" stroke-linecap="round"/></g>
 <g id="leftEar"><use href="#ear" transform="translate(151 160) rotate(-16)"/></g>
 <g id="rightEar"><use href="#ear" transform="translate(342 158) rotate(14)"/></g>
 <path d="M56 310C65 216 127 161 245 161C364 161 423 214 439 305C471 396 380 446 247 446C112 446 23 396 56 310"/>
@@ -52,10 +71,20 @@
 <div id="prop"></div></div>
 <section>
 <button id="replay" hidden aria-label="Listen again"><svg><use href="#repeat"/></svg></button>
-<h1>Hello!</h1><p>I’m Bunny.</p>
+<div id="progress" hidden></div>
+<h1>Is it Dilara or Zahra?</h1><p hidden></p>
+<div id="players">
+<button id="dilara"><svg aria-hidden="true"><use href="#fruit"/></svg>Dilara</button>
+<button id="zahra"><svg aria-hidden="true"><use href="#planet"/></svg>Zahra</button>
+</div>
+<div id="mission" hidden>
+<div id="clue"></div>
+<div id="answers"></div>
+<button id="hint" hidden>Need a hint?</button>
+</div>
 <div id="choices" hidden><button aria-label="Apple"><svg viewBox="0 0 160 160"><use href="#fruit"/></svg></button><button aria-label="Banana"><svg viewBox="0 0 160 160"><path fill="#ffcf34" d="M112 16L126 12Q128 41 141 52C158 124 75 169 12 121L16 110Q114 117 112 16"/><path d="M27 120Q114 138 127 56" fill="none" stroke="#f2ab24" stroke-width="6"/><path d="M111 17l16-5M14 111l-3 12" stroke="#8f5829" stroke-width="8"/></svg></button></div>
-<button id="action"><svg><use href="#mic"/></svg><span>Let’s play</span></button>
-<small id="status" role="status">Play with your microphone</small>
+<button id="action" hidden><svg><use href="#mic"/></svg><span>Let’s play</span></button>
+<small id="status" role="status"></small>
 </section></main>
-<footer aria-label="Stages"><i class="on"></i><i></i><i></i><i></i></footer>
+<footer hidden aria-label="Stages"><i class="on"></i><i></i><i></i><i></i></footer>
 <script src="motion.js"></script><script src="game.js"></script></body></html>

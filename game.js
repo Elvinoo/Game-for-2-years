@@ -1,16 +1,24 @@
 const $=s=>document.querySelector(s)
 const action=$('#action'), statusText=$('#status'), replay=$('#replay'), choices=$('#choices'), prop=$('#prop')
 const steps=[
- ['hi','Hi!','Your turn. Say hi!',0,'hi'],
- ['hello','Hello!','Now you say hello!',0,'hello'],
- ['red','Red','Can you say red?',1,'red'],
- ['apple','Apple','Say it with me!',1,'apple'],
+ ['dilara','Hi!','Can you say hi?',0,'hi'],
+ ['ask','What’s your name?','My name is Bunny.',0,'Dilara'],
+ ['name','Dilara','Say your name!',0,'Dilara'],
+ ['phrase','My name is…','Say it with me!',0,'my name is'],
+ ['sentence','My name is Dilara.','Say it with me!',0,'my name is Dilara'],
+ ['introduce','What’s your name?','Your turn!',0,'Dilara'],
+ ['hop','Hop!','Can you say hop?',1,'hop'],
+ ['red','Red','Can you say red?',2,'red'],
+ ['apple','Apple','Say it with me!',2,'apple'],
  ['find','Where’s my apple?','Tap the apple!',2],
  ['show','There it is!','My apple!',2],
- ['eat','Yum, yum!','Say yum!',3,'yum'],
+ ['eat','Yum, yum!','Say yum!',2,'yum'],
  ['wave','Wave!','Can you wave bye-bye?',3],
  ['bye','Bye-bye!','See you soon!',3]
 ]
+const heading=$('h1'), promptLine=$('section p'), players=$('#players'), mission=$('#mission')
+const progress=$('#progress'), clue=$('#clue'), answers=$('#answers'), hint=$('#hint')
+let mode='welcome', replayTurn, advance
 let step=-1, token=0, muted=false, stream, context, analyser, recognizer, timer
 const audio=new Audio()
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
@@ -60,11 +68,11 @@ function release(){
 }
 function button(text,icon='mic'){
  action.hidden=!text
- $('span').textContent=text
- $('#action use').setAttribute('href','#'+icon)
+ $('#action span').textContent=text
+ $('#action use').setAttribute('href',icon?'#'+icon:'')
  $('#action svg').style.display=icon?'':'none'
 }
-function say(name,done){
+function say(name,done=()=>{}){
  const id=token
  const finish=()=>{
   if(id!==token)return
@@ -77,7 +85,7 @@ function say(name,done){
  audio.onended=finish
  audio.play().then(()=>perform(name,id)).catch(()=>{if(id===token)timer=setTimeout(finish,1200)})
 }
-async function start(){
+async function withMic(ready){
  stop()
  release()
  const id=token
@@ -86,15 +94,23 @@ async function start(){
  try{
   context=new AudioContext()
   await context.resume()
+  if(id!==token)return
   const input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
   if(id!==token){input.getTracks().forEach(t=>t.stop());return}
   stream=input
   analyser=context.createAnalyser()
   context.createMediaStreamSource(stream).connect(analyser)
- }catch{release()}
- if(id===token)go(0)
+ }catch{if(id===token)release()}
+ if(id===token)ready()
 }
-function listen(word){
+// Match whole phrases. Browser transcripts vary in the spelling of names.
+function matches(transcript, target){
+ const words=transcript.toLowerCase().replace(/[^a-z]+/g,' ').trim()
+    .replace(/\b(delara|dylara|dilora|di lara)\b/g,'dilara')
+ return (' '+words+' ').includes(' '+target.toLowerCase()+' ')
+}
+function listen(word,next){
+ advance=next
  const id=token
  const started=performance.now()
  bunny.classList.add('listening')
@@ -110,7 +126,7 @@ function listen(word){
   statusText.textContent=message
   timer=setTimeout(()=>bunny.classList.remove('grin'),550)
   const turn=token
-  setTimeout(()=>{if(token===turn)go(step+1)},Math.max(650,4100-(performance.now()-started)))
+  setTimeout(()=>{if(token===turn)next()},Math.max(650,4100-(performance.now()-started)))
  }
  if(!stream)return
  timer=setTimeout(()=>{
@@ -127,7 +143,7 @@ function listen(word){
      if(token!==id)return
      const result=e.results[0]
      if(!result.isFinal)return
-     if(result[0].transcript.toLowerCase().split(/[^a-z]+/).includes(word)){
+     if(matches(result[0].transcript,word)){
       answered('“'+word+'”')
      }else statusText.textContent='Try “'+word+'”'
     }
@@ -164,80 +180,256 @@ function listen(word){
  }
  requestAnimationFrame(tick)
 }
-function go(n){
+function scene(name,title,prompt=''){
  stop()
+ button('')
+ statusText.textContent=''
+ advance=null
+ heading.textContent=title
+ heading.classList.toggle('long',title.length>7)
+ promptLine.hidden=!prompt
+ promptLine.textContent=prompt
+ document.body.dataset.mode=mode
+ $('#home').hidden=mode==='welcome'
+ players.hidden=mode!=='welcome'
+ $('footer').hidden=mode!=='dilara'
+ progress.hidden=mission.hidden=choices.hidden=hint.hidden=true
+ replay.hidden=false
+ $('#replay use').setAttribute('href',mode==='welcome'?'#sound':'#repeat')
+ replay.setAttribute('aria-label','Listen again')
+ hint.textContent='Need a hint?'
+ answers.replaceChildren()
+ clue.replaceChildren()
+ prop.className=''
+ prop.replaceChildren()
+ bunny.className='friend'
+ bunny.dataset.scene=name
+}
+function welcome(speak=false){
+ release()
+ mode='welcome'
+ step=-1
+ scene('welcome','Is it Dilara or Zahra?')
+ replayTurn=()=>welcome(true)
+ replay.setAttribute('aria-label','Hear the question')
+ if(speak)say('welcome')
+}
+function go(n){
  step=n
  const [name,title,prompt,stage,word]=steps[n]
- $('h1').textContent=title
- $('h1').classList.toggle('long',title.length>7)
- $('section p').textContent=prompt
- document.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('on',stage===i))
- $('.friend').className='friend '+(n>=2&&n<=6?'quiet':'')
- bunny.dataset.scene=name
- prop.className=n===6?'bite':''
- prop.innerHTML=[2,3,6].includes(n)?'<svg viewBox="0 0 160 160"><use href="#fruit"/></svg>'+(n===2?'<b>🧺</b>':''):''
- choices.hidden=n!==4&&n!==5
- choices.firstElementChild.classList.toggle('glow',n===5)
- replay.hidden=false
- button('')
+ scene(name,title,prompt)
+ replayTurn=()=>go(n)
+ const next=()=>go(n+1)
+ document.querySelectorAll('footer i').forEach((el,i)=>el.classList.toggle('on',stage===i))
+ bunny.classList.toggle('quiet',!['dilara','bye','wave'].includes(name))
+ if(['red','apple','eat'].includes(name)){
+  if(name==='eat')prop.className='bite'
+  prop.innerHTML='<svg viewBox="0 0 160 160"><use href="#fruit"/></svg>'+(name==='red'?'<b>🧺</b>':'')
+ }
+ choices.hidden=name!=='find'&&name!=='show'
+ choices.firstElementChild.classList.toggle('glow',name==='show')
  statusText.textContent=muted?'Muted':'Listen…'
- if(n>=7)release()
- if(n===8){
+ if(name==='wave'||name==='bye')release()
+ if(name==='bye'){
   button('Play again','repeat')
+  advance=playDilara
   statusText.textContent='Let’s play again!'
  }
  say(name,()=>{
-  if(n===8)return
-  if(n===4){
+  if(name==='bye')return
+  if(name==='find'){
    statusText.textContent='Tap the apple'
    timer=setTimeout(()=>{
     choices.firstElementChild.classList.add('glow')
-    say('hint',()=>statusText.textContent='Tap the apple')
+    say('hint')
    },5100)
-  }else if(n===5)timer=setTimeout(()=>go(6),500)
-  else{
-   $('.friend').classList.add('quiet')
-   if(n===7){button('Bye-bye!','');statusText.textContent='Wave, then tap!'}
-   else listen(word)
+  }else if(name==='show')timer=setTimeout(next,500)
+  else if(name==='wave'){
+   button('Bye-bye!','')
+   advance=next
+   statusText.textContent='Wave, then tap!'
+  }else{
+   bunny.classList.add('quiet')
+   listen(word,next)
   }
  })
 }
-choices.firstElementChild.onclick=()=>{if(step===4)go(5)}
+function playDilara(){
+ mode='dilara'
+ scene('start','Hi, Dilara!')
+ replay.hidden=true
+ withMic(()=>go(0))
+}
+choices.firstElementChild.onclick=()=>{if(bunny.dataset.scene==='find')go(step+1)}
 choices.lastElementChild.onclick=()=>{
- if(step!==4)return
+ if(bunny.dataset.scene!=='find')return
  stop()
  statusText.textContent='That’s a banana. Find the apple!'
- say('banana',()=>go(4))
+ say('banana',()=>go(step))
 }
-action.onclick=()=>step<0||step===8?start():go(step+1)
-replay.onclick=()=>go(step)
+
+// Each correct choice unlocks one tile for the final word puzzle.
+const puzzles=[
+ {voice:'signal',title:'The signal',question:'Which number comes next?',
+  display:'3   7   15   31   ?',options:['47','63','62'],correct:1,letter:'O',
+  tip:'Double each number, then add one.',why:'31 × 2 + 1 = 63.'},
+ {voice:'cipher',title:'Secret message',question:'Move each letter back one step in the alphabet.',
+  display:'T U B S',options:['STAR','STAY','STOP'],correct:0,letter:'M',
+  tip:'T becomes S. U becomes T. What comes before B and S?',why:'T → S, U → T, B → A, S → R.'},
+ {voice:'clock',title:'A message from Mars',question:'It left at 8:47 and took 18 minutes. When did it arrive?',
+  display:'8:47  +  18 min',options:['9:15','8:59','9:05'],correct:2,letter:'N',
+  tip:'It takes 13 minutes to get to 9:00. How many are left?',why:'13 minutes to 9:00, then 5 more minutes.'},
+ {voice:'door',title:'Three doors',question:'Only one sign is true. Which door hides the letter?',
+  options:['Red','Blue','Green'],signs:['“It’s here.”','“It’s not here.”','“It’s not in red.”'],correct:1,letter:'O',
+  tip:'Imagine the letter is behind each door. Count the true signs.',why:'Behind blue, only the green sign is true.'}
+]
+function space(name,title,text){
+ mode='zahra'
+ scene(name,title,text)
+ bunny.classList.toggle('quiet',name!=='zahra'&&name!=='rescue')
+ mission.hidden=false
+ replayTurn=()=>{stop();say(name)}
+}
+function icon(id){
+ clue.innerHTML='<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
+}
+function playZahra(){
+ release()
+ space('zahra','Star rescue','Zahra, a little star is lost in space. Can you help me bring it home?')
+ icon('star')
+ button('Start mission','')
+ advance=()=>puzzle(0)
+ say('zahra')
+}
+function option(label,select){
+ const btn=document.createElement('button')
+ btn.textContent=label
+ btn.onclick=()=>select(btn)
+ answers.append(btn)
+ return btn
+}
+function letters(count){
+ progress.hidden=false
+ progress.textContent='Letters  '
+ puzzles.forEach((q,i)=>{
+  const tile=document.createElement('b')
+  tile.textContent=i<count?q.letter:'·'
+  progress.append(tile)
+ })
+}
+function puzzle(n){
+ const q=puzzles[n]
+ space(q.voice,q.title,q.question)
+ letters(n)
+ clue.textContent=q.display||''
+ statusText.textContent='Clue '+(n+1)+' of '+puzzles.length
+ hint.hidden=false
+ hint.onclick=()=>{statusText.textContent=q.tip}
+ q.options.forEach((label,i)=>{
+  const btn=option(label,selected=>{
+   stop()
+   if(i!==q.correct){
+    selected.disabled=true
+    statusText.textContent=q.tip
+    say('try')
+    return
+   }
+   for(const el of answers.children)el.disabled=true
+   selected.classList.add('correct')
+   letters(n+1)
+   hint.hidden=true
+   statusText.textContent=q.why+' You found '+q.letter+'!'
+   button(n+1===puzzles.length?'Solve the mystery':'Next clue','')
+   advance=()=>n+1===puzzles.length?solve():puzzle(n+1)
+   replayTurn=()=>{stop();say('letter')}
+   replayTurn()
+  })
+  if(q.signs){
+   const sign=document.createElement('small')
+   sign.textContent=q.signs[i]
+   btn.append(sign)
+  }
+ })
+ say(q.voice)
+}
+function solve(){
+ space('solve','The last clue','What shines at night and orbits Earth? Tap your letters in order.')
+ let word=''
+ const draw=()=>{clue.textContent=word.padEnd(4,'_').split('').join(' ')}
+ draw()
+ hint.hidden=false
+ hint.textContent='Clear letters'
+ hint.onclick=()=>{
+  word=''
+  draw()
+  for(const el of answers.children)el.disabled=false
+  statusText.textContent=''
+ }
+ puzzles.forEach(q=>option(q.letter,selected=>{
+  stop()
+  word+=q.letter
+  selected.disabled=true
+  draw()
+  if(word.length<4)return
+  if(word!=='MOON'){
+   hint.onclick()
+   statusText.textContent='Try again. It starts with M.'
+   say('align')
+   return
+  }
+  hint.hidden=true
+  answers.replaceChildren()
+  promptLine.textContent='Call the star home with your voice!'
+  button('Say the word')
+  advance=()=>{
+   space('moon','Moon','Say “moon” to call the star home!')
+   replay.hidden=true
+   withMic(()=>{
+    replay.hidden=false
+    replayTurn=()=>{
+     stop()
+     button('')
+     statusText.textContent='Listen…'
+     say('moon',()=>listen('moon',rescue))
+    }
+    replayTurn()
+   })
+  }
+  replay.hidden=true
+ }))
+ replayTurn()
+}
+function rescue(){
+ release()
+ space('rescue','Star rescued!','Zahra, you brought the star home!')
+ icon('star')
+ button('Play again','repeat')
+ advance=playZahra
+ say('rescue')
+}
+$('#dilara').onclick=playDilara
+$('#zahra').onclick=playZahra
+$('#home').onclick=()=>welcome(true)
+action.onclick=()=>advance?.()
+replay.onclick=()=>replayTurn?.()
 $('#volume').onclick=e=>{
  muted=!muted
  audio.muted=muted
  e.currentTarget.classList.toggle('off',muted)
  e.currentTarget.setAttribute('aria-label',muted?'Unmute':'Mute')
- if(!muted&&step>=0)go(step)
+ if(!muted&&!replay.hidden)replayTurn?.()
 }
 $('#screen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 if(!document.fullscreenEnabled)$('#screen').hidden=true
-function pauseGame(){
- if(step<0&&!context)return
- stop()
- release()
- step=-1
- replay.hidden=choices.hidden=true
- button('Let’s play')
- statusText.textContent='Microphone off'
- $('h1').textContent='Hello!'
- $('section p').textContent='I’m Bunny.'
- delete bunny.dataset.scene
- prop.innerHTML=''
- $('.friend').className='friend'
+function leave(){
+ if(mode==='dilara'||bunny.dataset.scene==='moon')welcome()
+ else stop()
 }
-window.addEventListener('pagehide',pauseGame)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
-$('#settings').onclick=()=>{pauseGame();$('dialog').showModal()}
+window.addEventListener('pagehide',leave)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
+$('#settings').onclick=()=>{welcome();$('dialog').showModal()}
 if(!Speech){
  $('#recognize').disabled=true
  $('#info').textContent='Word recognition isn’t available in this browser.'
 }
+welcome(true)

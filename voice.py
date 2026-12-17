@@ -23,6 +23,7 @@ def speak(tts, name, text):
     config = sherpa.GenerationConfig()
     config.sid = 1  # F2
     seed, speed, steps = {
+        'sentence': (26, .74, 10),
         'hi': (23, .92, 10),
         'hello': (16, .90, 10),
         'eat': (23, .92, 10),
