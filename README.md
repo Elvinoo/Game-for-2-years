@@ -9,6 +9,12 @@ Choose **Dilara** for four short games. The four squares return to the activity 
 
 Choose **Zahra** for Star Rescue, a space mystery with four puzzles, a word scramble and a spoken password. The home button returns to the player selector. If the browser blocks the opening narration, tap the speaker on the question.
 
+## Install on Android
+
+Open [Talk with Bunny](https://elvinoo.github.io/Game-for-2-years/) in a regular Chrome tab. Tap “Telefona quraşdır” and confirm. If Chrome has not offered its install prompt yet, use the browser menu → Add to Home screen → Install. The web app launches in its own window from the Bunny icon.
+
+Keep the first visit online until the game and voices are cached (about 5 MB). All games, illustrations and narration then work offline, including manual confirmation and local sound detection. Browser word recognition may require internet access. Clearing site data removes the offline copy.
+
 ## Turn taking and privacy
 
 The microphone starts after choosing an activity or tapping “Say the word” in Star Rescue. The game releases it when returning to the menu, finishing a story or leaving the page. The game saves no recordings.
@@ -23,6 +29,6 @@ Serve the project root over HTTPS or run `python -m http.server 3000 --bind 127.
 
 Edit stories.js for the conversations, game.js for microphone handling, timing and the other games, index.html and meadow.svg for artwork, and style.css for animation. Replace voice/*.mp3 directly or regenerate narration with Python, numpy, sherpa-onnx==2.0.4, FFmpeg and the extracted [Supertonic 3 model](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2).
 
-Edit lines.json for spoken lines, including expression tags. Run `python voice.py /path/to/sherpa-onnx-supertonic-3-tts-int8-2026-05-11` to generate speech, soft chimes and the bite sound. Run `python build.py` with FFmpeg installed to sync motion.js to the recordings and repack Dovsan.html. The short acting cues in game.js are timed for these lines.
+Edit lines.json for spoken lines, including expression tags. Run `python voice.py /path/to/sherpa-onnx-supertonic-3-tts-int8-2026-05-11` to generate speech, soft chimes and the bite sound. Run `python build.py` with FFmpeg installed after changing the site or its assets. It updates motion.js, the standalone Dovsan.html and the versioned offline.js asset list. Commit these outputs together. The service worker installs updates in the background and switches releases after older game windows close. The short acting cues in game.js are timed for these lines.
 
 The original bilingual script is in lines-az.json. English voice generated with Supertone Supertonic 3 (F2). The welcome and Dilara clips use slower synthesis, extra space at phrase breaks, a gentle pitch lift and a target of −20.5 LUFS. Regeneration needs FFmpeg with libsoxr. The older child's Star Rescue still uses the original voice settings. Original SVG illustrations, a system basket emoji and Nunito font (see LICENSE).

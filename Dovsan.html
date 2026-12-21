@@ -280,6 +280,29 @@ body[data-story]{grid-template-rows:auto 1fr}
 @media(max-width:350px){
  [data-story=stories] main{padding-bottom:8px}
 }
+
+/* Android installation is offered only on the player screen. */
+body:not([data-mode=welcome]) #install{display:none}
+#install{margin:24px auto -12px;min-height:44px;padding:0 18px;gap:8px;background:#efebff;color:#5336a2;font-size:16px}
+#install svg{width:20px;height:20px}
+#installHelp img{float:left;margin-right:14px;border-radius:18px}
+#installHelp h2{font-size:22px;min-height:68px;margin:0;display:flex;align-items:center}
+#installHelp p,#installHelp li{font-size:16px;line-height:1.4;font-weight:650}
+#installHelp ol{padding-left:22px}
+#installHelp li{margin:10px 0}
+#installHelp #offlineStatus{background:#e0f7f2;color:#226358;border-radius:16px;padding:10px 14px}
+@media(max-height:740px) and (orientation:portrait){
+ [data-mode=welcome]:has(#install:not([hidden])) .friend{width:25svh}
+ #install{margin-top:16px}
+}
+@media(max-height:610px) and (orientation:portrait){
+ [data-mode=welcome]:has(#install:not([hidden])) .friend{width:21svh}
+ [data-mode=welcome] #players{margin-top:12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ [data-mode=welcome] section{padding-top:42px}
+ #install{min-height:38px;margin-top:15px}
+}
 </style>
 <body data-mode="welcome">
 <svg width="0" height="0" style="position:absolute"><defs>

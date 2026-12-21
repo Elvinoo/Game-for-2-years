@@ -1,5 +1,11 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Talk with Bunny</title><link rel="stylesheet" href="style.css">
+<!-- app -->
+<meta name="theme-color" content="#a4e1fa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/bunny-192.png">
+<script defer src="install.js"></script>
+<!-- /app -->
 <body data-mode="welcome">
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="mic" viewBox="0 0 32 32"><rect x="11" y="2" width="10" height="18" rx="5" fill="currentColor" stroke="none"/><path d="M6 15a10 10 0 0 0 20 0M16 25v5M11 30h10"/></symbol>
@@ -97,6 +103,21 @@
 <p>Ana ekrandakı mikrofon menyusunda “Recognize words” seçilsə, brauzer nitqi tanımaq üçün səsi kənar xidmətə göndərə bilər. Uşaq nitqini səhv tanıyarsa, cavabı özünüz təsdiqləyin.</p>
 <form method="dialog"><button>Bağla</button></form>
 </dialog>
+<!-- app -->
+<dialog id="installHelp" lang="az" aria-labelledby="installTitle">
+<img alt="" width="68" height="68" src="icons/bunny-192.png">
+<h2 id="installTitle">Talk with Bunny</h2>
+<p>Android telefonunda bu səhifəni <b>Chrome</b> ilə aç.</p>
+<ol>
+<li>Sağ yuxarıdakı <b>⋮</b> menyusuna toxun.</li>
+<li><b>Ana ekrana əlavə et</b> (Add to Home screen) seç.</li>
+<li><b>Quraşdır</b> (Install) seçimini təsdiqlə.</li>
+</ol>
+<p id="offlineStatus" role="status">İlk dəfə səslərin yüklənməsi üçün internetə qoşulu qal.</p>
+<p>Sözləri avtomatik tanımaq üçün internet lazım ola bilər.</p>
+<form method="dialog"><button>Bağla</button></form>
+</dialog>
+<!-- /app -->
 <div id="sky" hidden aria-hidden="true"><svg><use href="#planet"/></svg></div>
 <main>
 <div class="friend">
@@ -146,6 +167,9 @@
 <button id="dilara"><svg aria-hidden="true"><use href="#fruit"/></svg>Dilara</button>
 <button id="zahra"><svg aria-hidden="true"><use href="#planet"/></svg>Zahra</button>
 </div>
+<!-- app -->
+<button id="install" hidden lang="az"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3v17m-7-7 7 7 7-7M5 21v6h22v-6"/></svg>Telefona quraşdır</button>
+<!-- /app -->
 <div id="mission" hidden>
 <div id="clue"></div>
 <div id="answers"></div>
