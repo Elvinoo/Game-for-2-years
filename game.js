@@ -285,20 +285,12 @@ choices.lastElementChild.onclick=()=>{
 }
 
 // Each correct choice unlocks one tile for the final word puzzle.
-const puzzles=[
- {voice:'signal',title:'The signal',question:'Which number comes next?',
-  display:'3   7   15   31   ?',options:['47','63','62'],correct:1,letter:'O',
-  tip:'Double each number, then add one.',why:'31 × 2 + 1 = 63.'},
- {voice:'cipher',title:'Secret message',question:'Move each letter back one step in the alphabet.',
-  display:'T U B S',options:['STAR','STAY','STOP'],correct:0,letter:'M',
-  tip:'T becomes S. U becomes T. What comes before B and S?',why:'T → S, U → T, B → A, S → R.'},
- {voice:'clock',title:'A message from Mars',question:'It left at 8:47 and took 18 minutes. When did it arrive?',
-  display:'8:47  +  18 min',options:['9:15','8:59','9:05'],correct:2,letter:'N',
-  tip:'It takes 13 minutes to get to 9:00. How many are left?',why:'13 minutes to 9:00, then 5 more minutes.'},
- {voice:'door',title:'Three doors',question:'Only one sign is true. Which door hides the letter?',
-  options:['Red','Blue','Green'],signs:['“It’s here.”','“It’s not here.”','“It’s not in red.”'],correct:1,letter:'O',
-  tip:'Imagine the letter is behind each door. Count the true signs.',why:'Behind blue, only the green sign is true.'}
-]
+let puzzles,ending
+function startMission(){
+ ending=starMissions()
+ puzzles=ending.puzzles
+ puzzle(0)
+}
 function space(name,title,text){
  mode='zahra'
  scene(name,title,text)
@@ -314,7 +306,7 @@ function playZahra(){
  space('zahra','Star rescue','Zahra, a little star is lost in space. Can you help me bring it home?')
  icon('star')
  button('Start mission','')
- advance=()=>puzzle(0)
+ advance=startMission
  say('zahra')
 }
 function option(label,select){
@@ -361,6 +353,7 @@ function puzzle(n){
    replayTurn()
   })
   if(q.signs){
+   btn.dataset.door=label
    const sign=document.createElement('small')
    sign.textContent=q.signs[i]
    btn.append(sign)
@@ -369,7 +362,9 @@ function puzzle(n){
  say(q.voice)
 }
 function solve(){
- space('solve','The last clue','What shines at night and orbits Earth? Tap your letters in order.')
+ const {riddle,solveVoice,callVoice}=ending
+ const password=ending.word.toLowerCase()
+ space(solveVoice,'The last clue',riddle+' Tap your letters in order.')
  let word=''
  const draw=()=>{clue.textContent=word.padEnd(4,'_').split('').join(' ')}
  draw()
@@ -387,9 +382,9 @@ function solve(){
   selected.disabled=true
   draw()
   if(word.length<4)return
-  if(word!=='MOON'){
+  if(word!==ending.word){
    hint.onclick()
-   statusText.textContent='Try again. It starts with M.'
+   statusText.textContent='Try again. It starts with '+ending.word[0]+'.'
    say('align')
    return
   }
@@ -398,7 +393,7 @@ function solve(){
   promptLine.textContent='Call the star home with your voice!'
   button('Say the word')
   advance=()=>{
-   space('moon','Moon','Say “moon” to call the star home!')
+   space(callVoice,ending.word,'Say “'+password+'” to call the star home!')
    replay.hidden=true
    withMic(()=>{
     replay.hidden=false
@@ -406,7 +401,7 @@ function solve(){
      stop()
      button('')
      statusText.textContent='Listen…'
-     say('moon',()=>listen('moon',rescue))
+     say(callVoice,()=>listen(password,rescue))
     }
     replayTurn()
    })
@@ -439,7 +434,7 @@ $('#volume').onclick=e=>{
 $('#screen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 if(!document.fullscreenEnabled)$('#screen').hidden=true
 function leave(){
- if(mode==='dilara'||bunny.dataset.scene==='moon')welcome()
+ if(mode==='dilara'||bunny.dataset.scene===ending?.callVoice)welcome()
  else stop()
 }
 window.addEventListener('pagehide',leave)

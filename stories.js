@@ -47,6 +47,10 @@ function storyMenu(){
  card('I want…','jumper',()=>startStory('I want…',()=>moves(false)))
  card('Daddy & me','bear',()=>startStory('Daddy & me',daddy))
  card('Picnic','fruit',goPicnic)
+ card('A drink','water',()=>startStory('A drink',drink))
+ card('My turn','playBall',()=>startStory('My turn',ballGame))
+ card('Help me','box',()=>startStory('Help me',()=>openBox(false)))
+ card('Day & night','sun',()=>startStory('Day & night',dayAndNight))
  replayTurn()
 }
 function startStory(title,begin){
@@ -77,7 +81,14 @@ function fitsTurn(transcript,word){
  if(word==='Dilara')return /^(my name is |i am |i m |it s )?dilara$/.test(words)
  if(word==='thank you')return /^(thank you|thanks)( daddy| dad)?$/.test(words)
  if(word==='sorry')return /^(i m |i am )?sorry( daddy| dad)?$/.test(words)
- return words.replace(/ please$/,'')===word.toLowerCase()
+ if(word==='Water, please'||word==='Milk, please'){
+  const drink=word.split(',')[0].toLowerCase()
+  return words.replace(/^(i want |can i have )(some )?/,'').replace(/ please$/,'')===drink
+ }
+ if(word==='Thank you, Bunny')return /^(thank you|thanks)( bunny)?$/.test(words)
+ if(word==='Your turn, Bunny'&&words==='bunny')return true
+ const simple=text=>normalizedSpeech(text).replace(/ (please|bunny)$/,'')
+ return simple(words)===simple(word)
 }
 function cueFor(transcript,word){
  const words=normalizedSpeech(transcript)
@@ -214,4 +225,75 @@ function newGift(){
  daddyTurn('giftTest','ball','What do you say?','Daddy gives you a ball.',false,()=>{
   daddyTurn('sorryTest','roll','What do you say?','Your ball knocked down the tower.',true,()=>rebuild(true))
  })
+}
+
+// Each line is a separate turn. The last prompt can hide the model until
+// the child asks for help, while keeping the same picture in view.
+function conversation(lines,done){
+ function turn(i){
+  if(i===lines.length)return done()
+  const [voice,art,word,model=voice,question,caption]=lines[i]
+  spoken({voice,art,word,model,example:word,title:question||word,
+   caption:caption||(question?'Your turn!':'Say it with me!')},()=>turn(i+1))
+ }
+ turn(0)
+}
+function goodbye(voice,title,art){
+ story(voice,title,'',art)
+ replayTurn()
+ finish()
+}
+function drink(){
+ choose('drinkPick','Water or milk?',[
+  ['Water','water',()=>orderDrink('water')],
+  ['Milk','milk',()=>orderDrink('milk')]
+ ])
+}
+function orderDrink(art){
+ const request=art==='water'?'Water, please':'Milk, please'
+ conversation([
+  [art+'Ask',art,request],
+  [art+'Again',art,request,art+'Ask',null,'One more time!'],
+  ['drinkFree',art,request,art+'Ask','What would you like to drink?'],
+  ['drinkThanks',art,'Thank you, Bunny','thanksBunny',null,'Here you go!']
+ ],()=>goodbye('drinkEnd','You’re welcome!',art))
+}
+function ballGame(){
+ conversation([
+  ['ballAsk','playBall','My turn, please'],
+  ['ballAgain','playBall','My turn, please','ballAsk',null,'One more time!'],
+  ['ballGive','playBall','Your turn, Bunny','ballModel',null,'Roll it to Bunny!'],
+  ['ballFree','playBall','My turn, please','ballAsk','What do you say?','Bunny has the ball.'],
+  ['ballBack','playBall','Your turn, Bunny','ballModel','Who gets the ball next?','You have the ball.']
+ ],()=>goodbye('ballEnd','Here it comes!','playBall'))
+}
+function openBox(second){
+ const help='Help me, please',art=second?'blueBox':'box'
+ const lines=second?[['boxFree',art,help,'boxHelp','How do you ask for help?']]:[
+  ['boxHelp',art,help],
+  ['boxAgain',art,help,'boxHelp',null,'One more time!']
+ ]
+ conversation(lines,()=>{
+  choose('boxOpen','I’ll help you!',[
+   ['Tap to open',art,()=>{
+    const toy=second?'playBall':'teddy'
+    conversation([
+     [second?'boxBall':'boxTeddy',toy,'Thank you, Bunny','thanksBunny',
+      second?'What do you say?':null,second?'A ball!':'A teddy!']
+    ],()=>second?goodbye('boxEnd','You’re welcome!',toy):openBox(true))
+   }]
+  ])
+  pictures.className='repair'
+ })
+}
+function dayAndNight(){
+ const day='Good morning, Bunny',night='Good night, Bunny'
+ conversation([
+  ['sunHello','sun',day],
+  ['sunAgain','sun',day,'sunHello',null,'One more time!'],
+  ['nightHello','sleepyMoon',night],
+  ['nightAgain','sleepyMoon',night,'nightHello',null,'One more time!'],
+  ['sunFree','sun',day,'sunHello','What do you say?','Time to wake up!'],
+  ['nightFree','sleepyMoon',night,'nightHello','What do you say?','Time for bed!']
+ ],()=>goodbye('nightEnd','Sweet dreams!','sleepyMoon'))
 }

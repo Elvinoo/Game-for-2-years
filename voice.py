@@ -9,7 +9,8 @@ import sherpa_onnx as sherpa
 
 RATE = 44100
 STAR_RESCUE = {'zahra', 'signal', 'cipher', 'clock', 'door', 'solve', 'moon',
-               'rescue', 'try', 'letter', 'align'}
+               'rescue', 'try', 'letter', 'align', 'timing', 'order', 'logic',
+               'count', 'solveMars', 'mars', 'solveStar', 'callStar', 'solveRing', 'ring'}
 
 
 def narrator(root):

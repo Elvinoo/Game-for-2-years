@@ -133,9 +133,6 @@ body[data-mode=zahra]{background:radial-gradient(ellipse at 18% 115%,#965daa,tra
 #answers button:disabled{opacity:.5;cursor:default;transform:none}
 #answers .correct:disabled{opacity:1;color:#146b54;background:#c2f7de;box-shadow:0 4px #71cbac}
 #answers small{margin:5px 0;color:inherit;font-weight:750;font-size:clamp(14px,1.35vw,21px)}
-[data-scene=door] ~ section #answers button:first-child{background:#ffdedd;color:#913a48;box-shadow:0 4px #efbbbd}
-[data-scene=door] ~ section #answers button:nth-child(2):enabled{background:#d7ecff;color:#144787;box-shadow:0 4px #93c6f3}
-[data-scene=door] ~ section #answers button:last-child{background:#cef4df;color:#207052;box-shadow:0 4px #88d4ac}
 #hint{margin:18px auto 0;font-size:17px;color:#6243b9;background:transparent;text-decoration:underline;min-height:40px}
 [data-mode=zahra] #action{font-size:clamp(20px,1.7vw,26px);margin-top:22px}
 [data-mode=zahra] #status{margin-top:12px}
@@ -225,6 +222,8 @@ body[data-story]{grid-template-rows:auto 1fr}
 [data-scene=jumpNow] #body{animation:hop .64s 2s ease-in-out 3}
 [data-scene=yesJump] #body{animation:hop .91s ease-in-out 3}
 .tile.jumper svg{animation:hop 1.75s ease-in-out infinite}
+.topics .tile.jumper svg{animation-name:littleHop}
+@keyframes littleHop{50%{transform:translateY(-9%)}}
 .tile.clapper svg{animation:perk 1.8s ease-in-out infinite}
 @media(max-aspect-ratio:4/5){
  [data-story] .friend{width:min(50vw,22svh)}
@@ -301,4 +300,47 @@ body:not([data-mode=welcome]) #install{display:none}
 @media(max-height:540px) and (orientation:landscape){
  [data-mode=welcome] section{padding-top:42px}
  #install{min-height:38px;margin-top:15px}
+}
+
+#answers button[data-door=Red]:not(.correct){background:#ffdedd;color:#913a48;box-shadow:0 4px #efbbbd}
+#answers button[data-door=Blue]:not(.correct){background:#d7ecff;color:#144787;box-shadow:0 4px #93c6f3}
+#answers button[data-door=Green]:not(.correct){background:#cef4df;color:#207052;box-shadow:0 4px #88d4ac}
+
+/* Keep the eight illustrated activities together. */
+#pictures.topics{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+[data-story=stories] section{width:min(57vw,780px);padding-inline:16px}
+[data-story=stories] #pictures{max-width:720px}
+[data-story=stories] .friend{width:min(35vw,48vh)}
+.topics .tile{font-size:clamp(16px,1.6vw,24px);line-height:1.15;gap:6px}
+.tile.water{background:#d7f4ff;color:#1a628f;box-shadow:0 5px #9ddbef}
+.tile.playBall{background:#fee1ec;color:#a23a68;box-shadow:0 5px #efb2d0}
+.tile.box{background:#fce8cc;color:#8d452f;box-shadow:0 5px #f2c29b}
+.tile.sun{background:#e1e6ff;color:#413e9b;box-shadow:0 5px #b8c3f3}
+#pictures use[href="#blueBox"]{filter:hue-rotate(195deg)}
+[data-story=ballGive] .single svg,[data-story=ballBack] .single svg,[data-story=ballEnd] .single svg{animation:passBall 1.6s ease-out both}
+[data-story=ballFree] .single svg{animation:passBall 1.6s ease-in-out reverse both}
+@keyframes passBall{from{transform:translateX(-12%) rotate(-22deg) scale(.7)}to{transform:translateX(12%) rotate(22deg)}}
+[data-story=boxTeddy] .single svg,[data-story=boxBall] .single svg,[data-story=drinkThanks] .single svg{animation:lift .9s ease-out both}
+@media(max-aspect-ratio:4/5){
+ [data-story=stories] section{width:93vw;padding:35px 12px 14px}
+ [data-story=stories] .friend{width:16svh}
+ #pictures.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ #pictures.topics .tile{font-size:clamp(16px,4.8vw,22px);padding:5px 3px;gap:3px;border-radius:20px}
+ #pictures.topics .tile svg{height:min(7svh,85px)}
+ [data-story=stories] main{padding:6px 0 12px}
+ [data-story=stories] #guide{margin-top:4px}
+}
+@media(max-height:680px) and (orientation:portrait){
+ [data-story=stories] .friend{width:11svh}
+ [data-story=stories] section{padding-block:16px 8px}
+ [data-story=stories] section p{display:none}
+ [data-story=stories] #pictures{margin-block:10px 4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ [data-story=stories] section{width:65vw;padding:12px 10px 6px}
+ [data-story=stories] section p{display:none}
+ [data-story=stories] main{padding:6px 0 14px}
+ #pictures.topics{gap:10px}
+ #pictures.topics .tile{font-size:15px;padding:4px;gap:2px;border-radius:16px}
+ #pictures.topics .tile svg{height:11svh}
 }

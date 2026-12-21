@@ -42,12 +42,13 @@ page = Path('index.html').read_text().replace('<link rel="stylesheet" href="styl
 page = re.sub(r'<!-- app -->.*?<!-- /app -->\n', '', page, flags=re.S)
 page = page.replace('<script src="motion.js"></script>', '<script>'+motion+'</script>')
 page = page.replace('<script src="game.js"></script>', '<script>'+js+'</script>')
-page = page.replace('<script src="stories.js"></script>', '<script>'+Path('stories.js').read_text()+'</script>')
+for script in ('stories.js', 'puzzles.js'):
+    page = page.replace(f'<script src="{script}"></script>', '<script>'+Path(script).read_text()+'</script>')
 Path('Dovsan.html').write_text(page)
 
 # Relative paths work both on localhost and under a GitHub Pages repo.
 assets = ['index.html', 'style.css', 'meadow.svg', 'motion.js', 'game.js',
-          'stories.js', 'install.js', 'manifest.webmanifest']
+          'stories.js', 'puzzles.js', 'install.js', 'manifest.webmanifest']
 assets += [str(p) for p in sorted(Path('files').glob('*.woff2'))]
 assets += [str(p) for p in sorted(Path('icons').glob('*.png'))]
 assets += [str(p) for p in files]
