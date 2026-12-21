@@ -216,12 +216,14 @@ body[data-story]{grid-template-rows:auto 1fr}
 @keyframes build{from{transform:scaleY(.3)}}
 #clapPaws{display:none}
 :is([data-scene=clapNow],[data-scene=yesClap]) #clapPaws{display:block}
-:is([data-scene=clapNow],[data-scene=yesClap]) #clapPaws ellipse{animation:clap .78s ease-in-out 3}
+[data-scene=clapNow] #clapPaws ellipse{animation:clap .74s 1.78s ease-in-out 3 both}
+[data-scene=yesClap] #clapPaws ellipse{animation:clap .92s ease-in-out 3 both}
 #clapPaws ellipse:first-child{--reach:-70px}
 #clapPaws ellipse:last-child{--reach:70px}
 @keyframes clap{0%,100%{transform:translateX(var(--reach))}45%,55%{transform:translateX(0)}}
 :is([data-scene=clapNow],[data-scene=yesClap]) :is(#paw,#body>ellipse:nth-child(3)){visibility:hidden}
-:is([data-scene=jumpNow],[data-scene=yesJump]) #body{animation:hop .85s ease-in-out 3}
+[data-scene=jumpNow] #body{animation:hop .64s 2s ease-in-out 3}
+[data-scene=yesJump] #body{animation:hop .91s ease-in-out 3}
 .tile.jumper svg{animation:hop 1.75s ease-in-out infinite}
 .tile.clapper svg{animation:perk 1.8s ease-in-out infinite}
 @media(max-aspect-ratio:4/5){

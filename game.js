@@ -33,7 +33,7 @@ function pose(name,t){
  const frames=mouthFrames[name]
  const level=i=>parseInt(frames[i]||'0',16)/15
  const jaw=.2*level(index-1)+.55*level(index)+.25*level(index+1)
- const laugh=(name==='hello'||name==='bye')&&t>1.26&&t<2.02
+ const laugh=(name==='hello'||name==='bye')&&t>1.54&&t<2.4
  const bite=name==='eat'&&t>.55&&t<1.02
  bunny.classList.toggle('grin',laugh||bite||(name==='show'&&t>.4&&t<.95))
  bunny.classList.toggle('glance',(name==='red'&&t<2.8)||(name==='find'&&t<1.65))
@@ -47,7 +47,7 @@ function perform(name,id){
  if(token!==id||audio.ended)return
  const t=audio.currentTime
  if(name==='sisters'){
-  $('#pictures').dataset.speaker=t<1.2?'':t<3.1?'big':t<4.9?'little':''
+  $('#pictures').dataset.speaker=t<2.75?'':t<5.2?'big':t<7.25?'little':''
  }else if(reducedMotion.matches)return
  if(!reducedMotion.matches)pose(name,t)
  frame=requestAnimationFrame(()=>perform(name,id))

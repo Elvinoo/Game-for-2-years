@@ -25,4 +25,4 @@ Edit stories.js for the conversations, game.js for microphone handling, timing a
 
 Edit lines.json for spoken lines, including expression tags. Run `python voice.py /path/to/sherpa-onnx-supertonic-3-tts-int8-2026-05-11` to generate speech, soft chimes and the bite sound. Run `python build.py` with FFmpeg installed to sync motion.js to the recordings and repack Dovsan.html. The short acting cues in game.js are timed for these lines.
 
-The original bilingual script is in lines-az.json. English voice generated with Supertone Supertonic 3 (F2). Original SVG illustrations, a system basket emoji and Nunito font (see LICENSE).
+The original bilingual script is in lines-az.json. English voice generated with Supertone Supertonic 3 (F2). The welcome and Dilara clips use slower synthesis, extra space at phrase breaks, a gentle pitch lift and a target of −20.5 LUFS. Regeneration needs FFmpeg with libsoxr. The older child's Star Rescue still uses the original voice settings. Original SVG illustrations, a system basket emoji and Nunito font (see LICENSE).
