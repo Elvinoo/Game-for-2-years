@@ -38,4 +38,5 @@ js = Path('game.js').read_text().replace("'voice/'+name+'.mp3'", json.dumps(voic
 page = Path('index.html').read_text().replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
 page = page.replace('<script src="motion.js"></script>', '<script>'+motion+'</script>')
 page = page.replace('<script src="game.js"></script>', '<script>'+js+'</script>')
+page = page.replace('<script src="stories.js"></script>', '<script>'+Path('stories.js').read_text()+'</script>')
 Path('Dovsan.html').write_text(page)

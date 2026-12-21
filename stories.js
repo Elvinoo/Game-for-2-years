@@ -1,0 +1,217 @@
+// Small, independent scenes. A tap or spoken turn unlocks the next action.
+const pictures=$('#pictures')
+const modelButton=$('#model')
+function drawing(id){
+ return '<svg aria-hidden="true" viewBox="0 0 160 160"><use href="#'+id+'"/></svg>'
+}
+function picture(id){
+ if(['bear','ball','fallen','built','roll'].includes(id)){
+  const blocks='<g class="blocks"><rect x="95" y="90" width="35" height="35" rx="6" fill="#3494ed"/><rect x="95" y="55" width="35" height="35" rx="6" fill="#ffc738"/><rect x="95" y="20" width="35" height="35" rx="6" fill="#f37875"/></g>'
+  const toy=id==='bear'||id==='ball'
+  return '<svg aria-hidden="true" class="illustration '+id+'" viewBox="0 0 320 150">'+
+   '<ellipse cx="160" cy="129" rx="149" ry="9" fill="#38225112"/>'+
+   '<use href="#dad" x="184" width="133" height="133"/>'+
+   '<use href="#little" x="1" y="28" width="103" height="103"/>'+
+   (toy?'<use class="gift" href="#'+id+'" x="114" y="51" width="79" height="79"/>':
+     blocks+(id==='roll'?'<use class="rolling" href="#ball" x="79" y="89" width="42" height="42"/>':''))+'</svg>'
+ }
+ return drawing(id)
+}
+function card(label,id,select){
+ const el=document.createElement('button')
+ el.type='button'
+ el.className='tile '+id
+ el.innerHTML='<span>'+picture(id)+'</span>'
+ el.append(label)
+ el.onclick=select
+ pictures.append(el)
+ return el
+}
+function story(voice,title,caption='',art=''){
+ scene(voice,title,caption)
+ document.body.dataset.story=voice
+ $('footer').hidden=true
+ pictures.hidden=false
+ pictures.className=art?'single':''
+ if(art)pictures.innerHTML=picture(art)
+ bunny.classList.toggle('quiet',voice!=='stories')
+ replayTurn=()=>{stop();say(voice)}
+}
+function storyMenu(){
+ release()
+ mode='dilara'
+ story('stories','Hi, Dilara!','Pick a picture')
+ $('#topics').hidden=true
+ pictures.className='topics'
+ card('My name','little',()=>startStory('My name',names))
+ card('I want…','jumper',()=>startStory('I want…',()=>moves(false)))
+ card('Daddy & me','bear',()=>startStory('Daddy & me',daddy))
+ card('Picnic','fruit',goPicnic)
+ replayTurn()
+}
+function startStory(title,begin){
+ story('start',title)
+ replay.hidden=true
+ withMic(begin)
+}
+function finish(){
+ release()
+ button('Play more','')
+ advance=storyMenu
+}
+function choose(voice,title,options){
+ story(voice,title)
+ for(const [label,art,pick] of options){
+  card(label,art,()=>{
+   if(typeof pick==='function')return pick()
+   stop()
+   statusText.textContent=pick[1]
+   say(pick[0])
+  })
+ }
+ replayTurn()
+}
+// Keep the speaker and the intent together, even in the independent rounds.
+function fitsTurn(transcript,word){
+ const words=normalizedSpeech(transcript)
+ if(word==='Dilara')return /^(my name is |i am |i m |it s )?dilara$/.test(words)
+ if(word==='thank you')return /^(thank you|thanks)( daddy| dad)?$/.test(words)
+ if(word==='sorry')return /^(i m |i am )?sorry( daddy| dad)?$/.test(words)
+ return words.replace(/ please$/,'')===word.toLowerCase()
+}
+function cueFor(transcript,word){
+ const words=normalizedSpeech(transcript)
+ if(word.endsWith('Dilara')){
+  if(/\b(zahra|zara)\b/.test(words))return ['otherName','Your sister is Zahra.']
+  if(/\bbaby\b/.test(words))return ['babyName','Your name is Dilara.']
+ }
+ if(word.startsWith('I want')&&words.includes('you want'))return ['wantHint','Tell Bunny what you want.']
+ if(word.startsWith('Do you')&&words.includes('i want'))return ['askHint','Ask Bunny.']
+}
+function spoken({voice,title,caption,art,word,model,example},next){
+ story(voice,title,caption,art)
+ // A spoken example is always available, including after a failed attempt.
+ function prompt(clip,help=false){
+  stop()
+  button('')
+  modelButton.hidden=true
+  bunny.classList.remove('listening')
+  heading.textContent=help?example:title
+  heading.classList.toggle('long',heading.textContent.length>7)
+  statusText.textContent=muted?'':'Listen…'
+  say(clip,()=>{
+   modelButton.hidden=false
+   listen(word,next,{
+    manual:true,accept:text=>fitsTurn(text,word),
+    retry:transcript=>{
+     const cue=cueFor(transcript,word)
+     if(!cue)return prompt(model,true)
+     stop()
+     button('')
+     modelButton.hidden=true
+     bunny.classList.remove('listening')
+     statusText.textContent=cue[1]
+     say(cue[0],()=>prompt(model,true))
+    }
+   })
+  })
+ }
+ modelButton.onclick=()=>prompt(model,true)
+ replayTurn=()=>prompt(voice)
+ replayTurn()
+}
+function names(){
+ choose('sisters','Tap Dilara',[
+  ['Zahra','big',['thatsSister','That’s your sister. Find Dilara.']],
+  ['Dilara','little',findSister]
+ ])
+}
+function findSister(){
+ choose('sister','Tap Zahra',[
+  ['Zahra','big',pointToSelf],
+  ['Dilara','little',['thatsYou','That’s you! Find your sister.']]
+ ])
+}
+function pointToSelf(){
+ story('self','My name is Bunny.','Point to yourself, Dilara!')
+ button('That’s me!','')
+ advance=()=>nameTurn(0)
+ replayTurn()
+}
+const nameTurns=[
+ ['girl','Dilara','That’s your name!','Dilara','girl','Dilara'],
+ ['sentence','My name is Dilara.','Your turn!','my name is Dilara','speakSelf','My name is Dilara.'],
+ ['ownName','What’s your name?','Hand on your chest','Dilara','yourName','My name is Dilara.']
+]
+function nameTurn(i){
+ const [voice,title,caption,word,model,example]=nameTurns[i]
+ spoken({voice,title,caption,art:'little',word,model,example},()=>{
+  if(i+1<nameTurns.length)return nameTurn(i+1)
+  story('helloDilara','Hi, Dilara!','Wave hello!','little')
+  replayTurn()
+  finish()
+ })
+}
+
+function moves(free){
+ choose(free?'wantAgain':'chooseMove','What do you want to do?',[
+  ['Jump','jumper',()=>moveTurn('Jump',free)],
+  ['Clap','clapper',()=>moveTurn('Clap',free)]
+ ])
+}
+function moveTurn(move,free){
+ const verb=move.toLowerCase(),art=verb==='jump'?'jumper':'clapper'
+ const want='I want to '+verb
+ spoken({voice:free?'speakMove':'want'+move,title:free?'What do you want to do?':want+'!',
+  caption:'Your turn',art,word:want,model:'want'+move,example:want+'!'},()=>{
+   story(verb+'Now','Let’s '+verb+'!','Together!','')
+   say(verb+'Now')
+   if(free)return finish()
+   button('Ask Bunny','')
+   advance=()=>askBunny(move)
+  })
+}
+function askBunny(move){
+ const question='Do you want to '+move.toLowerCase()
+ spoken({voice:'ask'+move,title:question+'?',caption:'Ask Bunny',art:'',word:question,model:'ask'+move,example:question+'?'},()=>{
+  story('yes'+move,'Yes, I do!','I want to '+move.toLowerCase()+'!')
+  say('yes'+move)
+  button('My turn','')
+  advance=()=>moves(true)
+ })
+}
+
+// Contrast receiving a gift with making a mess, then change the prop
+// and let the child supply the words without hearing the answer first.
+function daddy(){
+ daddyTurn('give','bear','Thank you, Daddy!','Daddy gives you a teddy.',false,()=>{
+  daddyTurn('oops','fallen','Sorry, Daddy.','You knocked down the tower.',true,()=>rebuild(false))
+ })
+}
+function daddyTurn(voice,art,title,caption,sorry,next){
+ const word=sorry?'sorry':'thank you'
+ spoken({voice,title,caption,art,word,model:sorry?'sorryModel':'thankModel',
+  example:sorry?'Sorry, Daddy.':'Thank you, Daddy!'},next)
+}
+function rebuild(last){
+ story(last?'fixTest':'helpDaddy','Let’s help Daddy!','Tap the blocks.')
+ pictures.className='repair'
+ card('Build it up','fallen',()=>{
+  story('fixed','We did it!','Thank you for helping!','built')
+  replayTurn()
+  if(last)return finish()
+  button('Play together','')
+  advance=()=>whichWords(true)
+ })
+ replayTurn()
+}
+function whichWords(sorry){
+ const gift=['A gift','bear',sorry?['giftHint','Find the fallen blocks.']:newGift]
+ const tower=['Fallen blocks','fallen',sorry?()=>whichWords(false):['blocksHint','Find the gift.']]
+ choose(sorry?'whichSorry':'whichThanks',sorry?'Sorry, Daddy.':'Thank you, Daddy!',[gift,tower])
+}
+function newGift(){
+ daddyTurn('giftTest','ball','What do you say?','Daddy gives you a ball.',false,()=>{
+  daddyTurn('sorryTest','roll','What do you say?','Your ball knocked down the tower.',true,()=>rebuild(true))
+ })
+}

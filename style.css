@@ -173,3 +173,107 @@ body[data-mode=zahra]{background:radial-gradient(ellipse at 18% 115%,#965daa,tra
  [data-mode=zahra] section p{margin:9px auto}
  [data-mode=dilara] .friend{width:27vh}
 }
+
+/* Illustrated conversations */
+#model,#topics{color:#5b399e}
+#model{margin:18px auto 0;gap:8px;min-height:42px;font-size:17px;padding:0 18px;background:#f1edff}
+body[data-story]{grid-template-rows:auto 1fr}
+[data-story] main{padding:14px 0 4vh}
+[data-story] section{padding:54px 25px 28px;width:min(49vw,650px);border-radius:46px}
+[data-story] .friend{width:min(39vw,53vh)}
+[data-story] section h1{padding:0!important;font-size:clamp(32px,min(4vw,7vh),57px)}
+[data-story] section p{margin:10px auto;font-size:clamp(20px,2vw,28px);text-wrap:balance}
+[data-story] #status{margin:12px auto 0}
+[data-story] #action{font-size:clamp(22px,1.95vw,28px);margin-top:18px}
+[data-story] #pictures{display:flex;gap:16px;justify-content:center;max-width:540px;margin:22px auto 8px}
+[data-story] #pictures:empty{display:none}
+#pictures.topics{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tile{flex:1;flex-direction:column;min-width:0;font-size:clamp(19px,2vw,28px);font-weight:1000;padding:12px 4px;border-radius:28px;background:#ffe6e0;color:#88364c;box-shadow:0 5px #f1b9bf}
+.tile:nth-child(2),.tile.big{color:#513796;background:#ebe6ff;box-shadow:0 5px #ccbbf8}
+.tile.little{color:#88364c;background:#ffe6e0;box-shadow:0 5px #f1b9bf}
+.tile.bear,.tile.ball{background:#fff0c7;color:#82511d;box-shadow:0 5px #eccb88}
+.tile.fruit,.tile.fallen{background:#d6f6eb;color:#236b66;box-shadow:0 5px #99d7c2}
+.tile span{width:100%;display:flex;justify-content:center}
+#pictures svg{width:100%;height:min(20vh,155px);fill:initial;stroke:none;overflow:visible}
+#pictures .tile svg{height:min(15vh,135px)}
+#pictures.topics svg{height:min(12.5vh,115px)}
+#pictures.repair{max-width:350px}
+#pictures.repair svg{height:min(18vh,146px)}
+#pictures.single .illustration{max-width:420px;height:auto}
+#pictures .tile .illustration{height:auto;margin-bottom:8px}
+.gift{animation:give 1.35s ease-in-out both}
+@keyframes give{from{transform:translate(54px,5px)}to{transform:translate(-27px,0)}}
+.blocks rect{transform-box:fill-box;transform-origin:center;transform:translateX(45px)}
+.fallen rect:nth-child(2),.roll rect:nth-child(2){--landing:translate(4px,35px) rotate(-7deg)}
+.fallen rect:nth-child(3),.roll rect:nth-child(3){--landing:translate(87px,70px) rotate(11deg)}
+:is(.fallen,.roll) rect:not(:first-child){transform:var(--landing)}
+.single :is(.fallen,.roll) rect:not(:first-child){animation:fall .8s .65s ease-in both}
+@keyframes fall{from{transform:translateX(45px)}to{transform:var(--landing)}}
+.rolling{animation:roll .86s ease-out both}
+@keyframes roll{from{transform:translate(-53px,-9px)}to{transform:translate(22px,0)}}
+[data-story=fixTest] .gift,.tile .gift{animation:none}
+[data-story=built] .blocks,.built .blocks{animation:build .75s ease-out both;transform-origin:center bottom}
+@keyframes build{from{transform:scaleY(.3)}}
+#clapPaws{display:none}
+:is([data-scene=clapNow],[data-scene=yesClap]) #clapPaws{display:block}
+:is([data-scene=clapNow],[data-scene=yesClap]) #clapPaws ellipse{animation:clap .78s ease-in-out 3}
+#clapPaws ellipse:first-child{--reach:-70px}
+#clapPaws ellipse:last-child{--reach:70px}
+@keyframes clap{0%,100%{transform:translateX(var(--reach))}45%,55%{transform:translateX(0)}}
+:is([data-scene=clapNow],[data-scene=yesClap]) :is(#paw,#body>ellipse:nth-child(3)){visibility:hidden}
+:is([data-scene=jumpNow],[data-scene=yesJump]) #body{animation:hop .85s ease-in-out 3}
+.tile.jumper svg{animation:hop 1.75s ease-in-out infinite}
+.tile.clapper svg{animation:perk 1.8s ease-in-out infinite}
+@media(max-aspect-ratio:4/5){
+ [data-story] .friend{width:min(50vw,22svh)}
+ [data-story] section{width:92vw;border-radius:34px;padding:44px 14px 18px}
+ [data-story] section h1{font-size:clamp(26px,7.6vw,36px)}
+ [data-story] section p{font-size:19px;margin:6px auto}
+ [data-story] #pictures{gap:10px;margin:13px auto}
+ #pictures.topics{gap:14px}
+ #pictures.topics svg{height:min(10svh,84px)}
+ .tile{padding:10px 4px;border-radius:22px}
+ #pictures svg{height:min(15svh,125px)}
+ #pictures.single .illustration{max-height:16svh}
+ [data-story] #action{margin-top:14px}
+ [data-story] #status{font-size:14px;margin-top:9px}
+ #model{margin-top:12px}
+}
+@media(max-height:690px) and (orientation:portrait){
+ [data-story] .friend{width:17svh}
+ [data-story] section{padding:38px 12px 14px}
+ [data-story] .tile{font-size:17px;padding:6px}
+ [data-story] #pictures{margin:8px auto}
+ [data-story] #action{font-size:19px}
+}
+@media(max-width:380px){[data-mode=dilara] #screen{display:none}}
+@media(max-height:520px) and (orientation:landscape){
+ [data-story] section{padding:34px 14px 16px}
+ [data-story] #pictures{margin:8px auto}
+ [data-story] .tile{padding:5px}
+ [data-story] section h1{font-size:26px}
+ [data-story] #model{display:inline-flex;font-size:15px;margin:10px auto}
+ [data-story] #action{display:inline-flex;font-size:17px}
+ #pictures.single .illustration{max-height:25vh}
+}
+#guide{color:#6645b9;font-size:16px;background:transparent;text-decoration:underline;text-underline-offset:4px;margin:16px auto 0;min-height:32px}
+#family{width:min(92vw,550px)}
+#family h2{margin:0}
+#family p{font-size:16px}
+#chestPaw,[data-scene=self] #paw{display:none}
+[data-scene=self] #chestPaw{display:block}
+[data-speaker=big] .big,[data-speaker=little] .little{outline:5px solid #ffbf36;transform:scale(1.035)}
+#pictures.topics .illustration{height:min(12.5vh,115px);margin:0}
+@media(max-height:720px){
+ [data-story=stories] section{padding-block:38px 14px}
+ #guide{margin-top:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ [data-story=stories] section{padding-block:14px 8px}
+ [data-story=stories] section p{margin:4px 0}
+ #pictures.topics{gap:12px}
+ [data-story=stories] #guide{margin-top:8px}
+}
+@media(max-width:350px){
+ [data-story=stories] main{padding-bottom:8px}
+}

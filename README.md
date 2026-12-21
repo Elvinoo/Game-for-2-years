@@ -1,14 +1,27 @@
 # Talk with Bunny
 
-Choose **Dilara** for a spoken introduction, movement and a fruit game. Choose **Zahra** for Star Rescue, a space mystery with four puzzles, a word scramble and a spoken password. The home button returns to the player selector and releases the microphone. If the browser blocks the opening narration, tap the speaker on the question.
+Choose **Dilara** for four short games. The four squares return to the activity menu. Use “Valideyn üçün” there for tips in Azerbaijani.
 
-Dilara practices her name first in short parts, then as a sentence, then in response to an open question. The microphone starts after choosing Dilara or tapping Say the word in Star Rescue. By default the game measures sound levels on the device and saves no recordings. Background noise may count as a response. The microphone icon on the opening screen lets a parent enable browser word recognition. That can send audio to a speech service. With recognition enabled on supported devices, the full sentence prompt waits for the phrase “My name is Dilara”, including common name spelling variants.
+- **My name** introduces the two sisters, then Bunny models pointing to himself. Have each person point to their own chest and say their name. The final question accepts a name on its own or a short introduction.
+- **I want…** lets the child choose to jump or clap, say what she wants, then ask Bunny the same question. Try another choice without hearing the answer first.
+- **Daddy & me** pairs a gift with thanks and an accidental spill of blocks with an apology and helping. Choose the matching picture, then play again with a ball.
+- **Picnic** practices words, finding an apple, and waving goodbye.
 
-Tap “I said it!” to confirm a turn manually. Tap the apple to select it and “Bye-bye!” after waving. Leaving the page releases the microphone.
+Choose **Zahra** for Star Rescue, a space mystery with four puzzles, a word scramble and a spoken password. The home button returns to the player selector. If the browser blocks the opening narration, tap the speaker on the question.
+
+## Turn taking and privacy
+
+The microphone starts after choosing an activity or tapping “Say the word” in Star Rescue. The game releases it when returning to the menu, finishing a story or leaving the page. The game saves no recordings.
+
+By default, sound levels are measured on the device. In the three conversation games, an adult confirms after a response with “We said it!” or taps “Help me” for a spoken example. Noise alone cannot advance these conversations. In Picnic and Star Rescue, a sustained sound followed by silence can advance a spoken turn. Tap “I said it!” to confirm manually.
+
+The microphone icon on the opening screen lets a parent opt into “Recognize words”. This may send audio to a browser speech service. On supported devices the game checks final English transcripts and can repeat a model or give a cue when the answer doesn't fit. Recognition can miss children's speech. Adult confirmation remains available even if recognition or microphone access fails.
+
+## Editing the game
 
 Serve the project root over HTTPS or run `python -m http.server 3000 --bind 127.0.0.1` and open localhost:3000. GitHub Pages uses index.html on main. Dovsan.html is a standalone copy.
 
-Edit game.js for prompts and timing, index.html and meadow.svg for artwork, and style.css for animation. Replace voice/*.mp3 directly or regenerate narration with Python, numpy, sherpa-onnx==2.0.4, FFmpeg and the extracted [Supertonic 3 model](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2).
+Edit stories.js for the conversations, game.js for microphone handling, timing and the other games, index.html and meadow.svg for artwork, and style.css for animation. Replace voice/*.mp3 directly or regenerate narration with Python, numpy, sherpa-onnx==2.0.4, FFmpeg and the extracted [Supertonic 3 model](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2).
 
 Edit lines.json for spoken lines, including expression tags. Run `python voice.py /path/to/sherpa-onnx-supertonic-3-tts-int8-2026-05-11` to generate speech, soft chimes and the bite sound. Run `python build.py` with FFmpeg installed to sync motion.js to the recordings and repack Dovsan.html. The short acting cues in game.js are timed for these lines.
 

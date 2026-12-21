@@ -2,11 +2,6 @@ const $=s=>document.querySelector(s)
 const action=$('#action'), statusText=$('#status'), replay=$('#replay'), choices=$('#choices'), prop=$('#prop')
 const steps=[
  ['dilara','Hi!','Can you say hi?',0,'hi'],
- ['ask','What’s your name?','My name is Bunny.',0,'Dilara'],
- ['name','Dilara','Say your name!',0,'Dilara'],
- ['phrase','My name is…','Say it with me!',0,'my name is'],
- ['sentence','My name is Dilara.','Say it with me!',0,'my name is Dilara'],
- ['introduce','What’s your name?','Your turn!',0,'Dilara'],
  ['hop','Hop!','Can you say hop?',1,'hop'],
  ['red','Red','Can you say red?',2,'red'],
  ['apple','Apple','Say it with me!',2,'apple'],
@@ -27,6 +22,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let frame
 function rest(){
  cancelAnimationFrame(frame)
+ delete $('#pictures').dataset.speaker
  bunny.classList.remove('talking','grin','glance')
  bunny.style.removeProperty('--open')
  bunny.style.removeProperty('--width')
@@ -48,8 +44,12 @@ function pose(name,t){
  if(name==='eat')prop.classList.toggle('bitten',t>.72)
 }
 function perform(name,id){
- if(token!==id||audio.ended||reducedMotion.matches)return
- pose(name,audio.currentTime)
+ if(token!==id||audio.ended)return
+ const t=audio.currentTime
+ if(name==='sisters'){
+  $('#pictures').dataset.speaker=t<1.2?'':t<3.1?'big':t<4.9?'little':''
+ }else if(reducedMotion.matches)return
+ if(!reducedMotion.matches)pose(name,t)
  frame=requestAnimationFrame(()=>perform(name,id))
 }
 function stop(){
@@ -104,23 +104,28 @@ async function withMic(ready){
  if(id===token)ready()
 }
 // Match whole phrases. Browser transcripts vary in the spelling of names.
-function matches(transcript, target){
- const words=transcript.toLowerCase().replace(/[^a-z]+/g,' ').trim()
+function normalizedSpeech(transcript){
+ return transcript.toLowerCase().replace(/[^a-z]+/g,' ').trim()
     .replace(/\b(delara|dylara|dilora|di lara)\b/g,'dilara')
- return (' '+words+' ').includes(' '+target.toLowerCase()+' ')
 }
-function listen(word,next){
+function matches(transcript, target){
+ return (' '+normalizedSpeech(transcript)+' ').includes(' '+target.toLowerCase()+' ')
+}
+function listen(word,next,{retry,manual=false,accept}={}){
+
  advance=next
  const id=token
  const started=performance.now()
  bunny.classList.add('listening')
- const waiting='I’m listening…'
- button('I said it!','')
+ const checking=stream&&Speech&&$('#recognize').checked
+ const waiting=manual&&!checking?'Grown-up, tap after the answer':'I’m listening…'
+ button(manual?'We said it!':'I said it!','')
  statusText.textContent=stream?waiting:'Mic off · Tap when done'
  function answered(message){
   if(token!==id)return
   stop()
   button('')
+  $('#model').hidden=true
   bunny.classList.remove('listening')
   bunny.classList.add('grin')
   statusText.textContent=message
@@ -130,9 +135,9 @@ function listen(word,next){
  }
  if(!stream)return
  timer=setTimeout(()=>{
-  if(statusText.textContent===waiting)statusText.textContent='Your turn! Say “'+word+'”'
+  if(!manual&&statusText.textContent===waiting)statusText.textContent='Your turn! Say “'+word+'”'
  },4100)
- if(Speech&&$('#recognize').checked){
+ if(checking){
   // In word mode, never substitute noise or an interim guess for a match.
   function recognize(){
    if(token!==id)return
@@ -143,9 +148,11 @@ function listen(word,next){
      if(token!==id)return
      const result=e.results[0]
      if(!result.isFinal)return
-     if(matches(result[0].transcript,word)){
+     const transcript=result[0].transcript
+     if(accept?accept(transcript):matches(transcript,word)){
       answered('“'+word+'”')
-     }else statusText.textContent='Try “'+word+'”'
+     }else if(retry)retry(transcript)
+     else statusText.textContent='Try “'+word+'”'
     }
     r.onend=()=>{if(token===id)setTimeout(recognize,350)}
     r.onerror=e=>{
@@ -173,6 +180,11 @@ function listen(word,next){
    if(now-onset>=160)heard=true
   }
   if(heard&&now-lastSound>450){
+   if(manual){
+    clearTimeout(timer)
+    statusText.textContent='Grown-up, confirm or try again'
+    return
+   }
    answered('I hear you!')
    return
   }
@@ -191,6 +203,11 @@ function scene(name,title,prompt=''){
  promptLine.textContent=prompt
  document.body.dataset.mode=mode
  $('#home').hidden=mode==='welcome'
+ $('#guide').hidden=name!=='stories'
+ $('#topics').hidden=mode!=='dilara'||name==='stories'
+ $('#pictures').hidden=$('#model').hidden=true
+ $('#pictures').replaceChildren()
+ delete document.body.dataset.story
  players.hidden=mode!=='welcome'
  $('footer').hidden=mode!=='dilara'
  progress.hidden=mission.hidden=choices.hidden=hint.hidden=true
@@ -232,7 +249,7 @@ function go(n){
  if(name==='wave'||name==='bye')release()
  if(name==='bye'){
   button('Play again','repeat')
-  advance=playDilara
+  advance=()=>goPicnic()
   statusText.textContent='Let’s play again!'
  }
  say(name,()=>{
@@ -254,8 +271,7 @@ function go(n){
   }
  })
 }
-function playDilara(){
- mode='dilara'
+function goPicnic(){
  scene('start','Hi, Dilara!')
  replay.hidden=true
  withMic(()=>go(0))
@@ -407,7 +423,8 @@ function rescue(){
  advance=playZahra
  say('rescue')
 }
-$('#dilara').onclick=playDilara
+$('#dilara').onclick=()=>storyMenu()
+$('#topics').onclick=()=>storyMenu()
 $('#zahra').onclick=playZahra
 $('#home').onclick=()=>welcome(true)
 action.onclick=()=>advance?.()
@@ -427,6 +444,7 @@ function leave(){
 }
 window.addEventListener('pagehide',leave)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
+$('#guide').onclick=()=>{stop();$('#family').showModal()}
 $('#settings').onclick=()=>{welcome();$('dialog').showModal()}
 if(!Speech){
  $('#recognize').disabled=true

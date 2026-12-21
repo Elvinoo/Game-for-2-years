@@ -27,7 +27,7 @@ def speak(tts, name, text):
         'hi': (23, .92, 10),
         'hello': (16, .90, 10),
         'eat': (23, .92, 10),
-    }.get(name, (42, .89, 9))
+    }.get(name, (19, .78, 10) if name in ('wantJump','wantClap','askClap','askJump','sister') else (42, .89, 9))
     config.num_steps = steps
     config.speed = speed
     config.extra = {'lang': 'en', 'seed': str(seed)}
