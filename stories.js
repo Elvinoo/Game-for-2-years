@@ -37,10 +37,13 @@ function story(voice,title,caption='',art=''){
  bunny.classList.toggle('quiet',voice!=='stories')
  replayTurn=()=>{stop();say(voice)}
 }
-function storyMenu(){
+function storyMenu(read=false){
  release()
  mode='dilara'
- story('stories','Hi, Dilara!','Pick a picture')
+ story('stories',read?'Let’s read!':'Hi, Dilara!')
+ $('#talkTab').setAttribute('aria-pressed',!read)
+ $('#readTab').setAttribute('aria-pressed',read)
+ if(read)return readingMenu()
  $('#topics').hidden=true
  pictures.className='topics'
  card('My name','little',()=>startStory('My name',names))
@@ -53,6 +56,8 @@ function storyMenu(){
  card('Day & night','sun',()=>startStory('Day & night',dayAndNight))
  replayTurn()
 }
+$('#talkTab').onclick=()=>storyMenu()
+$('#readTab').onclick=()=>storyMenu(true)
 function startStory(title,begin){
  story('start',title)
  replay.hidden=true
@@ -75,6 +80,30 @@ function choose(voice,title,options){
  }
  replayTurn()
 }
+// Repeat the practiced phrase in Bunny's own voice. Never play a child's recording.
+const echoes={
+ 'hi':'Hi','hop':'Hop','red':'Red','apple':'Apple','yum':'Yum',
+ 'dilara':'Name','my name is dilara':'Intro',
+ 'i want to jump':'Jump','i want to clap':'Clap',
+ 'do you want to jump':'AskJump','do you want to clap':'AskClap',
+ 'thank you':'Daddy','sorry':'Sorry','water please':'Water','milk please':'Milk',
+ 'thank you bunny':'Thanks','my turn please':'My','your turn bunny':'Your',
+ 'help me please':'Help','good morning bunny':'Day','good night bunny':'Night'
+}
+function echoClip(word){
+ return 'echo'+echoes[normalizedSpeech(word)]
+}
+function retryAnswer(clip,again,cue){
+ stop()
+ advance=null
+ button('')
+ modelButton.hidden=true
+ bunny.classList.remove('listening')
+ statusText.textContent=cue?.[1]||'Let’s try again!'
+ const repeat=()=>say('retryWord',()=>say(clip,again))
+ if(cue)say(cue[0],repeat)
+ else repeat()
+}
 // Keep the speaker and the intent together, even in the independent rounds.
 function fitsTurn(transcript,word){
  const words=normalizedSpeech(transcript)
@@ -86,9 +115,10 @@ function fitsTurn(transcript,word){
   return words.replace(/^(i want |can i have )(some )?/,'').replace(/ please$/,'')===drink
  }
  if(word==='Thank you, Bunny')return /^(thank you|thanks)( bunny)?$/.test(words)
- if(word==='Your turn, Bunny'&&words==='bunny')return true
- const simple=text=>normalizedSpeech(text).replace(/ (please|bunny)$/,'')
- return simple(words)===simple(word)
+ if(word==='hi'&&words==='high')return true
+ if(word==='red'&&words==='read')return true
+ const target=normalizedSpeech(word)
+ return words===target||words===target.replace(/ (please|bunny)$/,'')
 }
 function cueFor(transcript,word){
  const words=normalizedSpeech(transcript)
@@ -110,21 +140,19 @@ function spoken({voice,title,caption,art,word,model,example},next){
   heading.textContent=help?example:title
   heading.classList.toggle('long',heading.textContent.length>7)
   statusText.textContent=muted?'':'Listen…'
-  say(clip,()=>{
-   modelButton.hidden=false
-   listen(word,next,{
-    manual:true,accept:text=>fitsTurn(text,word),
-    retry:transcript=>{
-     const cue=cueFor(transcript,word)
-     if(!cue)return prompt(model,true)
-     stop()
-     button('')
-     modelButton.hidden=true
-     bunny.classList.remove('listening')
-     statusText.textContent=cue[1]
-     say(cue[0],()=>prompt(model,true))
-    }
-   })
+  say(clip,wait)
+ }
+ const echo=echoClip(word)
+ function wait(){
+  modelButton.hidden=false
+  listen(word,next,{
+   manual:true,accept:text=>fitsTurn(text,word)||
+    (voice==='ballBack'&&normalizedSpeech(text)==='bunny'),echo,
+   onEcho:()=>{heading.textContent=example},
+   retry:transcript=>{
+    heading.textContent=example
+    retryAnswer(echo,wait,cueFor(transcript,word))
+   }
   })
  }
  modelButton.onclick=()=>prompt(model,true)

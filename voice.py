@@ -27,6 +27,7 @@ def speak(tts, name, text):
     config.sid = 1  # F2
     # Give the model time to articulate the words before lifting Bunny's tone.
     takes = {
+        'num19': (26, .69), 'readMenu': (26, .74),
         'welcome': (26, .63), 'sentence': (26, .63),
         'self': (26, .70), 'sister': (19, .65), 'dilara': (26, .71),
         'chooseMove': (26, .72), 'wantJump': (26, .70), 'wantClap': (19, .65),
@@ -37,6 +38,8 @@ def speak(tts, name, text):
     # A phrasing cue keeps "want to" clear in the toddler's examples.
     if name in {'askJump', 'askClap', 'yesClap'}:
         text = text.replace('want to', 'want, to')
+    if name == 'num19':
+        text = text.replace('Nineteen', 'Nine-teen')
     seed, speed = takes.get(name, (42, .89 if name in STAR_RESCUE else .70))
     config.num_steps = 9 if name in STAR_RESCUE else 10
     config.speed = speed

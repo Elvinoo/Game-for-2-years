@@ -85,7 +85,24 @@ function say(name,done=()=>{}){
  audio.onended=finish
  audio.play().then(()=>perform(name,id)).catch(()=>{if(id===token)timer=setTimeout(finish,1200)})
 }
-async function withMic(ready){
+// Only start browser transcription after a grown-up has opted in this visit.
+let speechChoiceMade=false
+const recognitionSwitch=$('#recognize')
+recognitionSwitch.onchange=()=>{speechChoiceMade=true}
+function withMic(ready){
+ if(mode!=='dilara'||!Speech||speechChoiceMade||recognitionSwitch.checked)return openMic(ready)
+ const dialog=$('#speechChoice'),id=token
+ dialog.returnValue=''
+ dialog.onclose=()=>{
+  if(id!==token)return
+  if(!dialog.returnValue)return storyMenu()
+  speechChoiceMade=true
+  recognitionSwitch.checked=dialog.returnValue==='auto'
+  openMic(ready)
+ }
+ dialog.showModal()
+}
+async function openMic(ready){
  stop()
  release()
  const id=token
@@ -111,15 +128,20 @@ function normalizedSpeech(transcript){
 function matches(transcript, target){
  return (' '+normalizedSpeech(transcript)+' ').includes(' '+target.toLowerCase()+' ')
 }
-function listen(word,next,{retry,manual=false,accept}={}){
-
- advance=next
+function listen(word,next,{retry,manual=false,accept,echo,onEcho}={}){
  const id=token
  const started=performance.now()
  bunny.classList.add('listening')
- const checking=stream&&Speech&&$('#recognize').checked
+ const checking=stream&&Speech&&recognitionSwitch.checked
  const waiting=manual&&!checking?'Grown-up, tap after the answer':'I’m listening…'
- button(manual?'We said it!':'I said it!','')
+ function allowConfirmation(){
+  button(manual?'We said it!':'I said it!','')
+  advance=()=>echo?answered(''):next()
+ }
+ if(checking&&echo){
+  advance=null
+  button('')
+ }else allowConfirmation()
  statusText.textContent=stream?waiting:'Mic off · Tap when done'
  function answered(message){
   if(token!==id)return
@@ -129,6 +151,17 @@ function listen(word,next,{retry,manual=false,accept}={}){
   bunny.classList.remove('listening')
   bunny.classList.add('grin')
   statusText.textContent=message
+  if(echo){
+   advance=null
+   replay.hidden=true
+   onEcho?.()
+   timer=setTimeout(()=>{
+    bunny.classList.remove('grin')
+    statusText.textContent='Bunny’s turn'
+    say(echo,()=>{timer=setTimeout(next,380)})
+   },250)
+   return
+  }
   timer=setTimeout(()=>bunny.classList.remove('grin'),550)
   const turn=token
   setTimeout(()=>{if(token===turn)next()},Math.max(650,4100-(performance.now()-started)))
@@ -141,12 +174,16 @@ function listen(word,next,{retry,manual=false,accept}={}){
   // In word mode, never substitute noise or an interim guess for a match.
   function recognize(){
    if(token!==id)return
+   function unavailable(){
+    allowConfirmation()
+    statusText.textContent='Word recognition unavailable · Tap when done'
+   }
    try{
     const r=recognizer=new Speech()
     r.lang='en-US'
     r.onresult=e=>{
-     if(token!==id)return
-     const result=e.results[0]
+     if(token!==id||recognizer!==r)return
+     const result=e.results[e.resultIndex||0]
      if(!result.isFinal)return
      const transcript=result[0].transcript
      if(accept?accept(transcript):matches(transcript,word)){
@@ -154,14 +191,17 @@ function listen(word,next,{retry,manual=false,accept}={}){
      }else if(retry)retry(transcript)
      else statusText.textContent='Try “'+word+'”'
     }
+    r.onnomatch=()=>{
+     if(token===id&&recognizer===r)retry?.('')
+    }
     r.onend=()=>{if(token===id)setTimeout(recognize,350)}
     r.onerror=e=>{
      if(token!==id||e.error==='no-speech')return
      r.onend=null
-     statusText.textContent='Word recognition unavailable · Tap when done'
+     unavailable()
     }
     r.start()
-   }catch{statusText.textContent='Tap when done'}
+   }catch{unavailable()}
   }
   recognize()
   return
@@ -204,6 +244,7 @@ function scene(name,title,prompt=''){
  document.body.dataset.mode=mode
  $('#home').hidden=mode==='welcome'
  $('#guide').hidden=name!=='stories'
+ $('#activities').hidden=name!=='stories'
  $('#topics').hidden=mode!=='dilara'||name==='stories'
  $('#pictures').hidden=$('#model').hidden=true
  $('#pictures').replaceChildren()
@@ -267,7 +308,12 @@ function go(n){
    statusText.textContent='Wave, then tap!'
   }else{
    bunny.classList.add('quiet')
-   listen(word,next)
+   const echo=echoClip(word)
+   function wait(){
+    listen(word,next,{manual:true,accept:text=>fitsTurn(text,word),echo,
+     retry:()=>retryAnswer(echo,wait)})
+   }
+   wait()
   }
  })
 }
@@ -419,7 +465,7 @@ function rescue(){
  say('rescue')
 }
 $('#dilara').onclick=()=>storyMenu()
-$('#topics').onclick=()=>storyMenu()
+$('#topics').onclick=()=>storyMenu(['reading','readEnd'].includes(document.body.dataset.story))
 $('#zahra').onclick=playZahra
 $('#home').onclick=()=>welcome(true)
 action.onclick=()=>advance?.()

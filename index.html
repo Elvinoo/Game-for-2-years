@@ -102,6 +102,54 @@
  <rect x="65" y="36" width="30" height="15" rx="6" fill="#ffde76"/>
 </symbol>
 <symbol id="blueBox" viewBox="0 0 160 160"><use href="#box"/></symbol>
+<symbol id="cat" viewBox="0 0 160 160">
+ <path d="M18 80L15 24Q16 8 31 17L60 39Q80 34 100 39L129 17Q144 8 145 24L142 80C162 163 -2 163 18 80Z" fill="#f7a249"/>
+ <path d="M29 56L27 28L49 46M131 56L133 28L111 46" fill="#e67673"/>
+ <path fill="none" stroke="#d07b2c" stroke-width="8" stroke-linecap="round" d="M64 42l4 10M80 40v14M96 42l-4 10"/>
+ <ellipse cx="80" cy="107" rx="34" ry="23" fill="#fff1d6"/>
+ <g fill="#49343f"><ellipse cx="51" cy="81" rx="7" ry="10"/><ellipse cx="109" cy="81" rx="7" ry="10"/></g>
+ <path d="M70 97Q80 90 90 97L80 107Z" fill="#da676c"/>
+ <path d="M65 110q8 9 15-3q7 12 15 3M7 94l31 6M8 115l29-5M153 94l-31 6M152 115l-29-5" stroke="#653c3a" stroke-width="4" stroke-linecap="round" fill="none"/>
+</symbol>
+<symbol id="hat" viewBox="0 0 160 160">
+ <ellipse cx="80" cy="110" rx="76" ry="24" fill="#bb7739"/>
+ <ellipse cx="80" cy="103" rx="76" ry="24" fill="#f9bf51"/>
+ <path d="M27 100Q36 25 80 29Q125 25 133 100Q80 125 27 100" fill="#ffdb70"/>
+ <path d="M27 100L30 82Q80 102 130 82L133 100Q80 123 27 100" fill="#f27076"/>
+ <circle cx="113" cy="92" r="14" fill="#fffaf6"/><circle cx="113" cy="92" r="6" fill="#ffbd31"/>
+</symbol>
+<symbol id="mat" viewBox="0 0 160 160">
+ <path d="M17 115L10 128M36 115L29 128M55 115L48 128M74 115L67 128M93 115L86 128M112 115L105 128" stroke="#7553c6" stroke-width="6" stroke-linecap="round"/>
+ <path d="M39 38H154L122 116H7Z" fill="#7758ce"/>
+ <path d="M45 49H139L116 105H22Z" fill="#b9adfc"/>
+ <path d="M77 55L113 75L85 98L48 77Z" fill="#fff0a4"/>
+</symbol>
+<symbol id="fan" viewBox="0 0 160 160">
+ <path d="M80 85V142M45 147H115" stroke="#378d9f" stroke-width="14" stroke-linecap="round"/>
+ <circle cx="80" cy="68" r="61" fill="#dffaff" stroke="#419cb8" stroke-width="7"/>
+ <g fill="#32bca9"><path id="blade" d="M80 68C33 4 134 0 95 60Z"/><use href="#blade" transform="rotate(120 80 68)"/><use href="#blade" transform="rotate(240 80 68)"/></g>
+ <circle cx="80" cy="68" r="15" fill="#ffc252"/>
+</symbol>
+<symbol id="pan" viewBox="0 0 160 160">
+ <path d="M87 80L144 33" stroke="#444e7b" stroke-width="20" stroke-linecap="round"/>
+ <path d="M9 87H119Q119 131 64 131Q9 131 9 87" fill="#ed726b"/>
+ <ellipse cx="64" cy="85" rx="55" ry="32" fill="#474b6a" stroke="#a9b6d2" stroke-width="6"/>
+ <ellipse cx="64" cy="85" rx="38" ry="20" fill="#697497"/>
+</symbol>
+<symbol id="bun" viewBox="0 0 160 160">
+ <path d="M10 94C10 8 150 8 150 94C150 150 10 150 10 94" fill="#c98038"/>
+ <path d="M10 92C10 6 150 6 150 92Q80 125 10 92" fill="#f6b758"/>
+ <path d="M53 39l-8 23M80 32l-8 25M107 39l-8 23" stroke="#ffe9af" stroke-width="10" stroke-linecap="round"/>
+</symbol>
+<symbol id="run" viewBox="0 0 160 160">
+ <path d="M14 62H44M5 85H32M11 111H24" stroke="#5cc1e5" stroke-width="7" stroke-linecap="round"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M74 99L55 126L35 110M74 99L114 107L124 145" stroke="#6d4abd" stroke-width="17"/>
+ <path d="M52 83L70 58L108 81L135 63" stroke="#e38f61" stroke-width="13"/>
+ <path d="M74 99L93 57" stroke="#ec6766" stroke-width="31"/></g>
+ <circle cx="110" cy="29" r="24" fill="#ffbf8d"/><path d="M88 43Q71 4 106 3Q133 0 136 23Q103 33 100 21Z" fill="#60373a"/>
+ <circle cx="122" cy="33" r="3" fill="#583439"/>
+</symbol>
 <symbol id="sun" viewBox="0 0 160 160">
  <circle cx="80" cy="80" r="53" fill="#ffce41"/>
  <path d="M80 7V17M80 143V153M7 80H17M143 80H153M28 28L36 36M124 124L132 132M28 132L36 124M124 36L132 28" stroke="#ffab2b" stroke-width="12" stroke-linecap="round"/>
@@ -137,9 +185,18 @@
 <label><input type="checkbox" id="recognize"> Recognize words</label>
 <p id="info">If enabled, your browser may send audio to a speech recognition service.</p>
 <form method="dialog"><button>Close</button></form></dialog>
+<dialog id="speechChoice" lang="az" aria-labelledby="choiceTitle">
+<h2 id="choiceTitle">Cavabı kim yoxlasın?</h2>
+<p>Dovşan cavabı eşidib təkrarlayacaq. Sözü fərqli eşitsə, yenidən deməyi xahiş edəcək.</p>
+<p>Avtomatik rejimdə brauzer səsi nitqi tanımaq üçün kənar xidmətə göndərə bilər. Oyun səs yazısını saxlamır.</p>
+<form method="dialog">
+<button value="auto">Dovşan yoxlasın</button>
+<button value="manual">Özüm təsdiqləyim</button>
+</form></dialog>
 <dialog id="family" lang="az" aria-labelledby="familyTitle">
 <h2 id="familyTitle">Birlikdə oynayaq</h2>
-<p>Əvvəlcə Dilaraya cavab vermək üçün vaxt verin. Kömək lazım olsa, “Help me” ilə nümunəni dinləyin. Cavabdan sonra “We said it!” düyməsinə basın.</p>
+<p>Əvvəlcə Dilaraya cavab vermək üçün vaxt verin. Kömək lazım olsa, “Help me” ilə nümunəni dinləyin. “Dovşan yoxlasın” seçildikdə Dovşan tanıdığı cavabın nümunəsini səsləndirib davam edir. Fərqli eşitsə, nümunəni deyib yenidən gözləyir. Əl ilə təsdiqləmə rejimində cavabdan sonra “We said it!” düyməsinə basın.</p>
+<p><b>Read</b> · Soldan sağa hər səsi dinləyin, sonra bütöv sözü deyin. Hərfə toxunanda səsi yenidən eşidəcəksiniz. Ədədlərdə onluqları və təklikləri nöqtələrlə sayın.</p>
 <p><b>My name</b> · Hər kəs əlini öz sinəsinə qoyub adını desin. Sonra “Where’s Dilara?” deyin, özünü göstərməsinə vaxt verin.</p>
 <p><b>I want…</b> · Dilara hərəkəti seçsin. “I want to jump!” deyəndə birlikdə tullanın. Sonra sizdən “Do you want to jump?” soruşsun. Öz cavabınızı verin.</p>
 <p><b>Daddy &amp; me</b> · Oyuncaq verib gözləyin. “Thank you” deyə bilərsiniz. Qülləni təsadüfən aşıranda “Sorry” deyib birlikdə düzəldin.</p>
@@ -147,7 +204,7 @@
 <p><b>My turn</b> · Topu növbə ilə yuvarlayın. Dilara topu istəyəndə “My turn, please”, sizə verəndə “Your turn” desin.</p>
 <p><b>Help me</b> · Qutunu açmaq üçün kömək istəsin. Qutunu açandan sonra təşəkkür etsin.</p>
 <p><b>Day &amp; night</b> · Səhər oyananda “Good morning”, yatanda “Good night” deyin. Dilaranın sizə cavab verməsini gözləyin.</p>
-<p>Ana ekrandakı mikrofon menyusunda “Recognize words” seçilsə, brauzer nitqi tanımaq üçün səsi kənar xidmətə göndərə bilər. Uşaq nitqini səhv tanıyarsa, cavabı özünüz təsdiqləyin.</p>
+<p>Ana ekrandakı mikrofon menyusunda “Recognize words” seçilsə, brauzer nitqi tanımaq üçün səsi kənar xidmətə göndərə bilər. Uşaq nitqini səhv tanıyarsa, həmin menyudan avtomatik tanımanı söndürüb cavabı özünüz təsdiqləyin.</p>
 <form method="dialog"><button>Bağla</button></form>
 </dialog>
 <!-- app -->
@@ -222,6 +279,10 @@
 <div id="answers"></div>
 <button id="hint" hidden>Need a hint?</button>
 </div>
+<div id="activities" hidden>
+<button id="talkTab" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23L4 29L13 25H22Q29 25 29 18V11Q29 5 22 5H10Q3 5 3 11V18Q3 21 5 23ZM10 15h.1M16 15h.1M22 15h.1"/></svg>Talk</button>
+<button id="readTab" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9Q9 5 2 7V25Q9 23 16 27Q23 23 30 25V7Q23 5 16 9V27"/></svg>Read</button>
+</div>
 <div id="pictures" hidden></div>
 <div id="choices" hidden><button aria-label="Apple"><svg viewBox="0 0 160 160"><use href="#fruit"/></svg></button><button aria-label="Banana"><svg viewBox="0 0 160 160"><path fill="#ffcf34" d="M112 16L126 12Q128 41 141 52C158 124 75 169 12 121L16 110Q114 117 112 16"/><path d="M27 120Q114 138 127 56" fill="none" stroke="#f2ab24" stroke-width="6"/><path d="M111 17l16-5M14 111l-3 12" stroke="#8f5829" stroke-width="8"/></svg></button></div>
 <button id="action" hidden><svg><use href="#mic"/></svg><span>Let’s play</span></button>
@@ -230,4 +291,4 @@
 <small id="status" role="status"></small>
 </section></main>
 <footer hidden aria-label="Stages"><i class="on"></i><i></i><i></i><i></i></footer>
-<script src="motion.js"></script><script src="puzzles.js"></script><script src="game.js"></script><script src="stories.js"></script></body></html>
+<script src="motion.js"></script><script src="puzzles.js"></script><script src="game.js"></script><script src="stories.js"></script><script src="reading.js"></script></body></html>

@@ -344,3 +344,78 @@ body:not([data-mode=welcome]) #install{display:none}
  #pictures.topics .tile{font-size:15px;padding:4px;gap:2px;border-radius:16px}
  #pictures.topics .tile svg{height:11svh}
 }
+
+/* Talk and Read share the same microphone choice. */
+#speechChoice{width:min(92vw,460px);padding:24px}
+#speechChoice h2{margin:0}
+#speechChoice p{font-size:17px}
+#speechChoice button{font-size:17px;width:100%;padding-inline:8px}
+#speechChoice button+button{margin-top:10px;background:#eee8ff;color:#6042a9}
+#activities{display:flex;gap:4px;background:#ece7fa;padding:4px;border-radius:28px;margin:12px auto;max-width:360px}
+#activities button{flex:1;background:transparent;gap:6px;min-height:38px;font-size:18px;font-weight:900;color:#654a9e}
+#activities button[aria-pressed=true]{color:white;background:#7148d2;box-shadow:0 2px 6px #5833b225}
+#activities svg{width:22px;height:22px}
+#pictures.books{grid-template-columns:repeat(3,minmax(0,1fr))}
+.books .tile{font-size:clamp(15px,1.65vw,24px)}
+.books .tile:nth-child(3){background:#ffefbd;box-shadow:0 5px #f7cf85;color:#854a2e}
+.books .tile.countBook{background:#d8f5ed;box-shadow:0 5px #9dddd1;color:#1b655d}
+.books .countBook span{font-size:clamp(38px,5vw,72px);letter-spacing:-.05em;line-height:1.2}
+[data-story=reading] #pictures{display:grid;gap:10px;justify-items:center;margin:12px auto}
+.readArt{display:flex;align-items:center;gap:10px;height:min(16svh,135px)}
+#pictures .readArt svg{height:100%;width:min(16svh,135px)}
+.readArt.concealed{visibility:hidden}
+.readArt.concealed::before{visibility:visible;content:'?';font-size:min(10svh,90px);font-weight:1000;color:#b3a1e9;position:absolute;left:50%;transform:translateX(-50%)}
+.tenFrame{display:grid;grid-template-columns:repeat(5,1fr);align-content:start;gap:4px;padding:6px;background:#f0eaff;border-radius:12px}
+.tenFrame b{background:#7753dc;border-radius:50%;width:clamp(12px,2vw,20px);aspect-ratio:1}
+.tenFrame+.tenFrame{background:#daf7ed}
+.tenFrame+.tenFrame b{background:#13957f}
+.print{display:flex;justify-content:center;gap:10px;transition:gap .4s}
+.print button{width:1.24em;height:1.32em;font-size:clamp(48px,min(6.4vw,10vh),84px);font-weight:900;line-height:1;border-radius:18px;background:#eee8ff;color:#5534aa;transition:width .4s,background .25s,transform .25s}
+.print button:nth-child(2){color:#087965;background:#d7f5eb}
+.print button.lit{transform:translateY(-5px);background:#ffe194;color:#734719}
+.print button:disabled{cursor:default;opacity:1}
+.print.joined{gap:0}
+.print.joined button{width:.65em;background:none}
+.readProgress{font-size:16px;color:#6c6393}
+@media(max-aspect-ratio:4/5){
+ [data-story=stories] .friend{width:14svh}
+ [data-story=stories] #pictures.books{grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-story=stories] #pictures.books .tile svg{height:min(10svh,100px)}
+ #activities{margin:8px auto}
+ #activities button{min-height:34px;font-size:17px}
+}
+@media(max-height:735px) and (orientation:portrait){
+ [data-story=stories] .friend{width:10svh}
+ [data-story=stories] section{padding-block:14px 4px}
+ [data-story=stories] #pictures{margin-block:8px 4px}
+ #pictures.topics .tile svg{height:6svh}
+ #pictures.topics .tile{font-size:16px;padding:4px 2px}
+ [data-story=stories] #pictures.books .tile svg{height:8svh}
+ #activities{margin:6px auto}
+ [data-story=reading] .readArt{height:12svh}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #activities{margin:5px auto;max-width:270px}
+ #activities button{font-size:16px;min-height:28px}
+ .books .countBook span{font-size:32px}
+ [data-story=reading] #pictures{margin:4px auto;gap:2px}
+ [data-story=reading] .readArt{height:13svh}
+ [data-story=reading] #model,[data-story=reading] #action{margin:5px 0}
+ [data-story=reading] #status{margin-top:4px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.print,.print button{transition:none}}
+
+@media(max-aspect-ratio:4/5){
+ [data-story=reading] main{padding-block:6px 12px}
+ [data-story=reading] .friend{width:18svh}
+ [data-story=reading] #model{margin-top:11px}
+}
+@media(max-height:680px) and (orientation:portrait){
+ [data-story=reading] .friend{width:14svh}
+ [data-story=reading] #pictures{gap:4px;margin-block:6px}
+ [data-story=reading] section{padding-block:32px 10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ [data-story=reading] main{padding:5px 0 12px}
+ [data-story=reading] section{padding:18px 10px 12px}
+}
